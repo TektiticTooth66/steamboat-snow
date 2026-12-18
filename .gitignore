@@ -1,0 +1,3 @@
+# Claude Code: personal settings and /preview screenshots stay local
+.claude/settings.local.json
+.claude/previews/
