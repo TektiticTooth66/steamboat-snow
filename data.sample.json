@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T06:14:00-07:00",
+  "summary": {
+    "text": "SAMPLE: 8 inches at the summit overnight and 5 at mid-mountain. Light snow tapers by noon, with another system about Saturday night.",
+    "storm_alert": false
+  },
+  "resort": {
+    "source_url": "https://www.steamboat.com/the-mountain/mountain-report",
+    "reported_at": "2026-12-18T05:30:00-07:00",
+    "mid_mountain": {
+      "elevation_ft": 9029,
+      "new_24h_in": 5,
+      "new_48h_in": 7,
+      "base_depth_in": 41,
+      "season_total_in": 82
+    },
+    "summit": {
+      "elevation_ft": 10315,
+      "new_24h_in": 8,
+      "new_48h_in": 11,
+      "base_depth_in": 56,
+      "season_total_in": 104
+    },
+    "lifts_open": 16,
+    "lifts_total": 23,
+    "trails_open": 120,
+    "trails_total": 182,
+    "comment": "SAMPLE: Fresh snow on upper mountain groomers. Morningside opens at 9 a.m."
+  },
+  "snotel": [
+    {
+      "id": "825:CO:SNTL",
+      "name": "Tower",
+      "zone": "buffalo_pass",
+      "elevation_ft": 10610,
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 41,
+      "snow_depth_change_24h_in": 6,
+      "swe_in": 9.4,
+      "swe_change_24h_in": 0.6,
+      "air_temp_f": 14.2
+    },
+    {
+      "id": "709:CO:SNTL",
+      "name": "Rabbit Ears",
+      "zone": "rabbit_ears",
+      "elevation_ft": 9390,
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 33,
+      "snow_depth_change_24h_in": 4,
+      "swe_in": 6.8,
+      "swe_change_24h_in": 0.4,
+      "air_temp_f": 16.0
+    },
+    {
+      "id": "457:CO:SNTL",
+      "name": "Dry Lake",
+      "zone": "cross_check",
+      "elevation_ft": 8240,
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 24,
+      "snow_depth_change_24h_in": 3,
+      "swe_in": 4.1,
+      "swe_change_24h_in": 0.3,
+      "air_temp_f": 18.5
+    }
+  ],
+  "cross_check": {
+    "flags": [
+      {
+        "zone": "summit",
+        "message": "SAMPLE: Resort summit shows 8 in, Tower SNOTEL gained 6 in. Within normal range, shown here only to preview a flag."
+      }
+    ]
+  },
+  "webcam_stakes": [
+    {
+      "cam": "mid_mountain",
+      "cam_name": "Mid Mountain Snow Cam (Thunderhead)",
+      "elevation_ft": 9080,
+      "source": "resort",
+      "cleared_daily_at": "05:00",
+      "window": "24 hr to 5:00 a.m. clearing (official stake)",
+      "frame_time": "2026-12-18T04:50:00-07:00",
+      "reading_in": 5,
+      "confidence": "high",
+      "status": "accepted",
+      "note": "SAMPLE: Agrees with the resort's mid-mountain 5 inches."
+    },
+    {
+      "cam": "summit",
+      "cam_name": "Champagne Powder Snow Cam (Sunshine Peak)",
+      "elevation_ft": 10384,
+      "source": "resort",
+      "cleared_daily_at": "16:00",
+      "window": "Overnight, since 4:00 p.m. clearing (unofficial)",
+      "frame_time": "2026-12-18T04:50:00-07:00",
+      "reading_in": 7,
+      "confidence": "medium",
+      "status": "accepted",
+      "note": "SAMPLE: Stake lit but some snow on the lens. Consistent with the resort's summit 8 inches over 24 hours."
+    }
+  ]
+}
