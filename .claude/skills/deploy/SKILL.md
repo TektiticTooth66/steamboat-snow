@@ -1,5 +1,5 @@
 ---
-name: ship
+name: deploy
 description: Check, commit and push site changes to main, then confirm the GitHub Pages deploy and the daily data job are still green.
 disable-model-invocation: true
 argument-hint: "[short description of the change]"
