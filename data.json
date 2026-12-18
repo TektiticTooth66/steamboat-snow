@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-17T23:06:17-07:00",
+  "generated_at": "2026-12-18T10:53:16-07:00",
   "summary": {
-    "text": "Resort report: 2 in at the summit and 3 in at mid-mountain in the last 24 hours. Forecast for the summit: about 0 in over the next 3 days (modeled).",
+    "text": "Resort report: 0 in at the summit and 0 in at mid-mountain in the last 24 hours. Forecast for the summit: about 0 in over the next 3 days (modeled).",
     "storm_alert": false
   },
   "resort": {
     "source_url": "https://www.steamboat.com/the-mountain/mountain-report",
-    "reported_at": "2026-12-17T12:27:35-07:00",
+    "reported_at": "2026-12-18T05:56:24-07:00",
     "mid_mountain": {
       "elevation_ft": 9029,
-      "new_24h_in": 3,
-      "new_48h_in": 8,
-      "base_depth_in": 22,
+      "new_24h_in": 0,
+      "new_48h_in": 3,
+      "base_depth_in": 21,
       "season_total_in": 54
     },
     "summit": {
       "elevation_ft": 10315,
-      "new_24h_in": 2,
-      "new_48h_in": 11,
-      "base_depth_in": 39,
+      "new_24h_in": 0,
+      "new_48h_in": 2,
+      "base_depth_in": 36,
       "season_total_in": 54
     },
     "lifts_open": 13,
@@ -34,36 +34,36 @@
       "name": "Tower",
       "zone": "buffalo_pass",
       "elevation_ft": 10610,
-      "observed_date": "2026-12-17",
-      "snow_depth_in": 42,
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 40,
       "snow_depth_change_24h_in": -2,
-      "swe_in": 9.1,
+      "swe_in": 9.2,
       "swe_change_24h_in": 0.1,
-      "air_temp_f": 3.6
+      "air_temp_f": 5
     },
     {
       "id": "709:CO:SNTL",
       "name": "Rabbit Ears",
       "zone": "rabbit_ears",
       "elevation_ft": 9390,
-      "observed_date": "2026-12-17",
-      "snow_depth_in": 22,
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 20,
       "snow_depth_change_24h_in": -2,
       "swe_in": 4.2,
       "swe_change_24h_in": 0.0,
-      "air_temp_f": 2.3
+      "air_temp_f": 7.5
     },
     {
       "id": "457:CO:SNTL",
       "name": "Dry Lake",
       "zone": "cross_check",
       "elevation_ft": 8240,
-      "observed_date": "2026-12-17",
-      "snow_depth_in": 28,
-      "snow_depth_change_24h_in": 1,
-      "swe_in": 4.1,
-      "swe_change_24h_in": 0.0,
-      "air_temp_f": 4.5
+      "observed_date": "2026-12-18",
+      "snow_depth_in": 24,
+      "snow_depth_change_24h_in": -4,
+      "swe_in": 4.2,
+      "swe_change_24h_in": 0.1,
+      "air_temp_f": 5.9
     }
   ],
   "webcam_stakes": [
