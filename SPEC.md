@@ -12,7 +12,7 @@ One page that answers "how much snow, where on the mountain, and what's coming" 
 Browser (live, every page load)              GitHub Actions job (daily, ~5:45 a.m. MT)
 - Open-Meteo forecast, per zone               - Resort report feed (mid-mountain + summit, lifts, trails)
 - NWS alerts, forecast text, snowfall grid    - SNOTEL: Tower, Dry Lake, Rabbit Ears
-- NWS latest observation (town)               - Stake cam reading: NOT automated (fields kept, status "skipped")
+- NWS latest observation (town)               - Stake cam reading: not automated (`webcam_stakes` is `[]`)
             |                                 - Templated summary (no AI)
             v                                              |
       index.html + app.js  <---- fetch('data.json') -------+  (the job commits data.json to the repo)
@@ -31,27 +31,66 @@ Coordinates are starting points. Adjust in the config object at the top of `app.
 | Base | Gondola Square | 40.4573, -106.8045 | 6,900 (2103) | none | Open-Meteo |
 | Mid-mountain | Resort mid-mountain snow stake | 40.4531, -106.7713 | 9,029 (2752) | Resort report (stake) | Open-Meteo |
 | Summit | Resort summit snow stake (Storm Peak area) | 40.4487, -106.7469 | 10,315 (3144) | Resort report (stake) | Open-Meteo |
-| Buffalo Pass | Tower SNOTEL | 40.5374, -106.6768 | 10,610 (3234) | SNOTEL 825 | Open-Meteo |
 | Rabbit Ears Pass | Rabbit Ears SNOTEL | 40.3678, -106.7404 | 9,390 (2862) | SNOTEL 709 | Open-Meteo |
 
-Extra cross-check, not its own card: **Dry Lake SNOTEL 457**, 8,240 ft, 40.534, -106.7813. It sits between the base and mid-mountain elevations, near the Buffalo Pass road.
+Extra stations, not their own rows: **Tower SNOTEL 825** (10,610 ft, Buffalo Pass road; Buffalo Pass zone removed from the page 2026-12-18 at Ethan's request, still used for the season chart and % of normal) and **Dry Lake SNOTEL 457**, 8,240 ft, 40.534, -106.7813. It sits between the base and mid-mountain elevations, near the Buffalo Pass road.
 
 Stake coordinates come from OpenSnow's station list for Steamboat. SNOTEL ids and elevations come from the NRCS report generator headers ("SNOTEL 825: Tower, CO, 10610 ft", "Dry Lake (457) 8240 ft", "Rabbit Ears (709) 9390 ft"). SNOTEL sites aren't on the ski runs, so always show the station name and elevation next to their numbers.
 
 ## 4. Page layout (mobile first, top to bottom)
 
-1. **Header.** "Steamboat Snow Report", the last-updated time, and an NWS alert banner when there are active alerts (red for warnings, amber for advisories and watches). Tapping the banner opens the alert text.
-2. **Morning summary.** One or two generated lines ("Resort report, updated 6:12 a.m."). Hidden if `data.json` is missing or stale.
-3. **Zone cards.** One card per zone, stacked on mobile and in a grid on desktop. Each card shows:
-   - Measured: 24 h / 48 h / base depth (resort or SNOTEL), each with a `MEASURED` tag, its source and its time.
-   - Modeled: current temp, wind and gusts, last-24 h snowfall, next-24 h and next-72 h snowfall, each with a `MODELED` tag.
-   - A flag icon when the job marked a cross-check disagreement.
-4. **Elevation snow gap.** A small bar chart of modeled next-72 h snowfall for each zone, town to summit. It shows how much more snow falls up high.
-5. **7-day forecast.** A daily strip for the summit and base, each day with high and low temp, snowfall and weather icon. Below it, the NWS written forecast for the town point (first 4 periods).
-6. **Storm and wind panel.** Peak gusts at the summit over the next 48 h (possible lift holds above ~40 mph), freezing level, and NWS gridpoint snowfall against Open-Meteo for the next 48 h at the town point.
-7. **Resort status.** Lifts open/total, trails open/total and the resort's own comment, from `data.json`. Links to the resort's snow report and webcam pages.
-8. **Webcam stake check.** For each of the resort's two snow stake cams: the cam reading, the time window it covers, confidence and status (accepted / flagged / skipped). A link to the resort's cam page, not an embedded image.
-9. **Footer.** "Weather data by Open-Meteo.com" (link, CC BY 4.0), "Forecasts and alerts: National Weather Service", "Snowpack: USDA NRCS SNOTEL", "Resort data: Steamboat Ski Resort snow report". Note: modeled numbers are estimates.
+Look: trail-map signage. Alpine navy header with a ridge line, white panels with a navy rule under condensed uppercase headings (Barlow Condensed, self-hosted in `fonts/`), run-difficulty signs, red-and-white snow stakes. A solid green dot marks a measured number, a hollow grey ring a forecast-model number.
+
+1. **Header** with the last-updated time, then NWS alert banners (red warning, amber advisory) and a blue powder alert when the summit forecast shows 6+ in within 48 h.
+1b. **One-liner** in the header: "Go early / Worth going / Decent day / Groomer day" from the powder meter, then up to four clauses: new snow and surface, cold (feels-like ≤0°F) or warmth (≥40°F), summit gusts 40+ mph in the next 10 h (wind holds), more snow in 24 h or the next snow day, and busy crowds.
+2. **Powder meter**: our own 0–10 score (also +1 for leftovers when 48 h minus 24 h is 6"+, +1 instead of the next-24 h points when 2"+ is forecast during the rest of today's lift hours, ±1 measured snow quality; 1 point per inch of measured summit new snow up to 7, +1/+2 for 2+/5+ in forecast in 24 h, −1/−2 for summit gusts 28+/40+ mph in the next 12 h, ±1 for cold ≤20°F / warm ≥32°F when there is new snow), with every point listed.
+2b. **Right now** tiles: new snow 24 h (summit, mid below), base depth, lifts open, runs open (+ acres, groomed), summit weather (resort station, else NWS Storm Peak Lab, else model), surface conditions.
+3. **Snowpack**: an illustrated Mount Werner profile with the snow blanket drawn from the resort's base depths (packed layer) and 24 h new snow (bright top layer), snow stakes with callouts at mid-mountain and summit, falling snow when it is snowing at the summit. Depth is exaggerated and says so. Beside it: season total, storm total, last 7 days, last 48 h, snowpack % of normal (Tower SNOTEL).
+4. **Morning report**: resort notice, the generated one-line summary, and an excerpt of the resort's own 5 a.m. report with a link.
+5. **Lifts and runs**: every lift with status and today's hours (closed lifts folded away), runs open by difficulty sign, groomed runs list.
+6. **Conditions by elevation**: one row per zone, highest first: now, last 24 h, snow depth (measured where there is a station), next 24 h and 72 h (model, with a bar).
+6a. **Snow outlook, our blend**: "Next 72 hr at the summit: X to Y inches, most likely about Z", a confidence word (models agree / some spread / models disagree), a range bar (middle 80% of runs) with a dot per model's middle run and a little skier at the most likely amount, and chance chips for 1/3/6/12"+. See 5.3.
+6b. **Next 48 hours at the summit**: hourly Open-Meteo snowfall bars with lift hours (about 8:30–3:30) and night shaded, and totals for lift hours vs off-hours. Behind the bars: the blend's running total as a shaded likely range (10th–90th percentile) with a dashed median line and a skier at its end.
+6c. **Storm tracker**: when the resort's storm total is above 0 and snow fell in 48 h or more is coming: storm total, last 24/48 h, and modeled snow until the next 12-hour dry spell. Otherwise the next day with 1"+ forecast. Below it, "forecast vs what fell": history.json `fc_next24_in` (Open-Meteo summit next 24 h, saved each run) against the next morning's resort summit 24 h.
+6c2. **Measured snow quality** (in the storm tracker): for each SNOTEL station, add up depth and water gains on the days in the last 5 when both rose; with 3"+ of depth, ratio = depth / water. Mean of stations: 15:1+ "Champagne", 10–15 average, under 10 dense. The powder meter adds +1 at 15:1+ or −1 under 9:1 when there is 2"+ new.
+6d. **Crowd hint** (top of Lifts and runs): an estimate, labeled as one. +2 weekend, +2 holiday period (Dec 19–Jan 4, MLK and Presidents' weekends, Thanksgiving weekend, Mar 7–29), +2 for 6"+ new (+1 for 3"+), +1 if under half the lifts are open, −1 at summit ≤ −5°F. Quiet 0, Moderate 1–2, Busy 3–4, Very busy 5+.
+7. **7-day forecast** for summit and base with icons and, per day, a vertical range bar from the blend (middle 80%, median tick, skier), the likely range and the chance of 1"+ (falls back to the single-model bar when the blend fails). Tapping a day opens a detail panel: high/low and coldest feels-like, snow (lift hours vs before 9 a.m.), peak gust and time, strongest wind, freezing level range, cloud and precipitation hours, sunrise/sunset, water, an hourly snow + temperature chart, a 3-hourly table, and the NWS text for that day (town point).
+8. **This season** (stations drawn as layered, gradient-filled ridges with monotone-cubic curves; daily SNOTEL depth softened with a 1-2-1 average to remove sensor jitter, latest point unchanged, and the chart says so) (also a "snow by day" calendar: resort summit 24 h where history.json has it, Tower SNOTEL daily depth gain before that, dashed): SNOTEL snow depth since Oct 1 for three stations plus the resort's summit base by day, and snow water vs the 1991–2020 median.
+9. **Wind and storm**: peak summit gust (lift holds), freezing level, Open-Meteo vs NWS town snow.
+10. **Snow cams**: both resort YouTube streams, muted autoplay.
+11. **NWS forecast text** (folded), **Other reports** links (resort, CAIC, COtrip, OpenSnow, NWS, SNOTEL), footer credits.
+
+Friendly look (2026-12-18): rounded panels with a soft shadow, a round icon badge on each heading, a chairlift in the header, a little skier (filled figure: red jacket, helmet and goggles, bent knees, poles, two skis with tips, snow spray; tilted to the slope and facing downhill on rising lines) on the snowpack graphic, the season chart, the outlook bar, the 48-hour running total and the 7-day range bars.
+
+Theme: a header switch cycles Auto (follows the device's light/dark setting), Light and Dark, saved in localStorage.
+
+Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
+
+### Round 9 redesigns (2026-12-18)
+- **Header scene**: an original illustrated skyline (Sunshine Peak, Storm Peak, Mount Werner labels; gondola line; white caps whose length follows the summit base depth) drawn by `heroScene()`. Sky follows the time of day in Denver from Open-Meteo sunrise/sunset: dawn, day, dusk (alpenglow) or night (stars, moon). Weather in the sky from the summit's current weather code: sun, clouds, or falling snow.
+- **Trail-sign tiles**: the right-now tiles look like metal trail signs (navy header strip, bolts).
+- **Storm layers** (Snowpack panel): each storm's new snow this season stacked like a snow pit, oldest at the bottom, with today's measured depth as a dashed line. Storm = run of days with 1"+ new (resort summit 24 h, or Tower depth gain before the resort log), one dry day allowed inside, 3"+ total.
+- **Conditions by elevation**: on screens 700 px and wider, an SVG side view of the mountain with a card pinned at each zone's elevation; a button switches to the table (which has sources). Phones show the table.
+- **Wind on the mountain**: a pennant on the summit stake (length and droop from summit gust, pointing downwind) and animated wind streaks when gusts are 15+ mph. The Wind tile lists exposed upper lifts (our list: Storm Peak, Sunshine, Morningside, Pony Express, Four Points, Gondola, filtered to lifts in the resort feed) when 48 h gusts reach 32+ mph.
+- **Last season**: `history.json.last_season` (Tower SNWD and WTEQ, last season's Oct 1 to 30 days past today's date, one extra NRCS request per run) drawn as a dashed ghost ridge, plus "X more/less than this date last season". NRCS publishes no depth median, so "normal" stays on the water bars.
+- **Page snowfall**: a canvas behind the panels while it's snowing at the summit; a one-time burst of flakes when the powder meter is 7+. Off with prefers-reduced-motion. `?fx=snow` / `?fx=powder` force them for testing.
+- **Phones**: the 7-day strip scrolls sideways with snap; tapping a day opens a bottom sheet (drag down, tap outside, Esc or Close).
+- **Refresh**: header Refresh button, pull down at the top on a phone, and automatically when the tab comes back after 30+ minutes. The header line reads "Checked HH:MM MT · daily data from …" and turns amber if the daily data is over 30 hours old, missing, or a forecast failed.
+
+### Round 10: mountain graphic (2026-12-18)
+- **Terrain**: `MTN_PROFILE` is Open-Meteo elevation data (Copernicus 90 m DEM) sampled along town → gondola base → mid-mountain stake → summit stake → Storm Peak ridge → Mount Werner → south slope, 1-2-1 smoothed, with the flat valley compressed horizontally. The 90 m data rounds off peaks (Mount Werner reads about 10,420 ft, not 10,568).
+- **Lifts**: Gondola, Thunderhead, Storm Peak, Sunshine and Morningside drawn as schematic cables along the profile (positions approximate), green when open or scheduled, amber on hold, dashed grey when closed; a ⚑ when summit gusts are 40+ mph on an exposed open lift. A "Lifts drawn" key sits under the picture.
+- **Tap**: tapping the slope shows that elevation's snow depth and new snow (interpolated between the stakes), temperature and next 24/72 h snow (interpolated between base, mid and summit). Tapping a stake highlights its close-up.
+- **Sky**: same time-of-day phases as the header (dawn, day, dusk, night) with sun, moon, stars or clouds.
+- **Snow texture**: the fresh layer is fluffy at 15:1 or more measured snow-to-water, dense under 10:1, plain otherwise (only when 1"+ is new).
+- **Grooming and bumps**: corduroy on the lower mountain and Sunshine in proportion to groomed ÷ open runs; moguls on the Storm Peak steeps when black or double-black runs are open. Decorative, not run-accurate.
+- **Time slider**: drag or play through the season. Days in history.json's resort log use the resort's numbers; earlier days scale Tower SNOTEL depth by today's resort-to-Tower ratio and say "(est.)".
+- **Stake close-ups**: a new-snow stake for summit and mid-mountain with inch marks (red and white every 3") and the 24 h reading.
+- **Skiers**: 1 on quiet days, 2 moderate, 4 busy, 6 very busy, from the crowd estimate.
+
+### Countdown and season card (2026-12-18)
+- **Countdown** (header pill): the first day from today whose blend gives a 20%+ chance of 6"+ at the summit ("3 days · Next 6"+ day: Monday, 40% chance"). Otherwise the first day with a 40%+ chance of 1"+ or a median of 1"+; otherwise "Dry". Hidden if the blend failed.
+- **Season card** (This season panel): a 1200×630 PNG drawn on a canvas in the browser: season snowfall and summit base (resort), biggest day, days with 6"+, storms of 3"+ (resort stake, Tower SNOTEL before the log), and Tower snowpack vs normal, over the real mountain profile with the skier. Share uses the phone's share sheet (Web Share with a file) where supported, else it downloads.
 
 ## 5. Live sources (browser)
 
@@ -75,6 +114,14 @@ Stake coordinates come from OpenSnow's station list for Steamboat. SNOTEL ids an
 - Units to watch: `snowfall` and `snowfall_sum` follow `precipitation_unit` (inches here). Tested 2026-12-18: with `precipitation_unit=inch`, `snow_depth` and `freezing_level_height` also come back in **feet** (meters otherwise). Read `hourly_units` and convert either way.
 - Last-24 h modeled snowfall = sum of hourly `snowfall` over the past 24 hourly steps up to now. Next-24/72 h = sum forward.
 - `models` defaults to best match. Optional later: compare against an NBM or HRRR run via `models=` (**VERIFY** the exact model ids on the docs page).
+
+### 5.3 Ensemble blend ("our blend", added 2026-12-18)
+- Endpoint: `https://ensemble-api.open-meteo.com/v1/ensemble` (keyless, CORS `*`, same terms as 5.1). One request per zone (summit, base): `hourly=snowfall`, `models=ecmwf_ifs025,gfs025,icon_seamless,gem_global`, `forecast_days=8`, same lat/lon/elevation/units/timezone as 5.1.
+- That is 143 runs: ECMWF 51, GFS 31, ICON 40, GEM 21. Response keys use different suffixes from the request names: `snowfall_member01_ecmwf_ifs025_ensemble`, `..._ncep_gefs025`, `..._icon_seamless_eps`, `..._gem_global_ensemble` (the control run has no `_memberNN`). Map them in `ENS_KEYS`.
+- Weighting: each model counts equally (each run weighs 1 / models / runs in that model), so ECMWF's 51 runs don't drown out GEM's 21.
+- Outputs: next 72 h total p10/p50/p90 and P(≥1, 3, 6, 12"); each model's median; cumulative next-48 h p10/p50/p90 by hour; per local day p10/p50/p90 and P(≥1").
+- Confidence (spread = p90 − p10 of the 72 h total): "Models agree: quiet" when p90 < 0.5"; "Models agree" ≤ 2"; "Some disagreement" ≤ 6"; else "Models disagree a lot".
+- If the request fails the page falls back to the single best-match forecast and hides the blend parts. Cost: about 14 rate-limit units per call, far below the free limits.
 
 ### 5.2 National Weather Service (api.weather.gov)
 - Free and open for any use. NWS asks API clients to send an identifying User-Agent. Browsers can't override it, so the page relies on the browser's own header. Tested 2026-12-18: NWS returns `Access-Control-Allow-Origin: *`. Requests take `Accept: application/geo+json`.
@@ -151,6 +198,28 @@ Rules:
 - The site treats `generated_at` older than 36 h as stale.
 - Bump `schema_version` when the format changes, and update `app.js` and `scripts/update_data.py` in the same change.
 
+
+#### Resort extras (optional, added 2026-12-18, still schema_version 1)
+`resort` may also carry these keys; the page shows each one only when present:
+- `operating_status`, `conditions` (surface, e.g. "Packed Powder / Machine Made"), `storm_total_in`, `open_terrain_acres`, `total_terrain_acres`, `groomed_trails`, `night_trails_open`
+- `mid_mountain` / `summit` also get `new_72h_in` and `new_7d_in`
+- `notice`: the resort's alert line, plain text, max 280 chars
+- `report_text`: the resort's morning report minus greeting, max 700 chars, shown as a quote with a link to the full report
+- `weather`: `{base|mid_mountain|summit: {observed_at, temp_f, wind_chill_f, wind_mph, gust_mph, wind_dir, skies, high_f, low_f}}` from the resort's own stations (measured)
+- `lifts`: `[{name, status: open|scheduled|hold|closed, type, hours}]` ("scheduled" = runs today, before opening)
+- `trails_by_level`: `{green|blue|blue_black|black|double_black|park: {open, total}}`
+- `groomed_runs`: names of open runs groomed today
+- Any section may carry `"stale": true` (kept from the last good run); `source_status` lists `ok|stale|failed` per source.
+
+### 6.3 `history.json` (season history, written by the same job)
+```json
+{"schema_version":1,"season_start":"2026-10-01","updated_at":"...",
+ "snotel":{"825:CO:SNTL":{"name":"Tower","zone":"buffalo_pass","elevation_ft":10610,
+   "dates":["2026-10-01",...],"depth_in":[...],"swe_in":[...],"swe_median_in":[...]}},
+ "resort":[{"date":"2026-12-17","mid_base_in":22,"summit_base_in":39,"mid_24h_in":3,"summit_24h_in":2,"season_total_in":54,"storm_total_in":31,"fc_next24_in":0.0}]}
+```
+SNOTEL series are refetched in full every run from Oct 1 (report generator, `WTEQ::value,WTEQ::median_1991,SNWD::value`), so they backfill themselves. The resort has no history feed, so `resort` gains one row per day from the first run on. The page draws the season chart and "% of normal" from this file and hides them if it is missing.
+
 ### 6.2 SNOTEL pull
 The NRCS report generator serves CSV with no key. Daily values for the last 8 days, one station per request:
 ```
@@ -160,14 +229,14 @@ Swap in `457:CO:SNTL` (Dry Lake) and `709:CO:SNTL` (Rabbit Ears). Lines starting
 
 ## 7. Daily job (GitHub Actions, free, no AI)
 
-`.github/workflows/update-data.yml` runs `scripts/update_data.py` (Python standard library only, no secrets) every day at 12:45 UTC (5:45 a.m. MST, 6:45 a.m. MDT) with a 13:45 UTC backup run that is skipped if data.json was committed in the last 3 hours. It can also be started by hand (Actions tab, "Run workflow"). The commit uses the workflow's own `GITHUB_TOKEN` (`contents: write`) and touches only `data.json`.
+`.github/workflows/update-data.yml` also runs at 16, 18, 20 and 22 UTC with `--only-if-stormy` (does nothing unless the last summit 24 h was 2"+, 2"+ is forecast in 24 h, or storm_alert). It runs `scripts/update_data.py` (Python standard library only, no secrets) every day at 12:45 UTC (5:45 a.m. MST, 6:45 a.m. MDT) with a 13:45 UTC backup run that is skipped if data.json was committed in the last 3 hours. It can also be started by hand (Actions tab, "Run workflow"). The commit uses the workflow's own `GITHUB_TOKEN` (`contents: write`) and touches only `data.json` and `history.json`.
 
 Sources:
 - **Resort report:** the JSON feed `https://mtnpowder.com/feed?resortId=6` (Steamboat), the same feed the mountain report page loads. Fields used: `SnowReport.MidMountainArea` / `SummitArea` (`Last24HoursIn`, `Last48HoursIn`, `BaseIn`), `SnowReport.LastUpdate`, `SeasonTotalIn`, `TotalOpenLifts`, `TotalLifts`, `TotalOpenTrails`, `TotalTrails` (all inside `SnowReport`). No browser is needed. Season total is one resort-wide number, shown on both zones. Missing values stay `null`. `comment` is always `null` (the feed's report text is long HTML).
 - **SNOTEL:** the CSV in section 6.2 for Tower, Rabbit Ears and Dry Lake.
 - **Summary:** a template from the resort numbers plus the Open-Meteo summit forecast. `storm_alert` is true at 6+ in within 48 h.
 - **Cross-check flags:** the two SNOTEL-versus-resort rules only (resort 10+ in with no SNOTEL gain of 2+ in, or resort 0 with two stations up 4+ in).
-- **Stake cams:** `webcam_stakes` always holds both cams with `status: "skipped"` and the note "Camera reading is not automated yet."
+- **Stake cams:** `webcam_stakes` is always `[]`. The page's "Snow cams" section only links the two resort cams. If readings are added later, fill the array as in 6.1 and the page shows them automatically.
 
 Failure handling:
 - Each source is independent. If one fails, its previous section is kept with `"stale": true` (the page says it is old) and the run still succeeds.

@@ -9,8 +9,8 @@ If a source fails, its section keeps the previous data.json value and is marked
 "stale": true. If every source fails, data.json is left untouched.
 Usage: update_data.py [--out data.json] [--resort-file F] [--snotel-dir D] [--no-forecast]
 """
-import argparse, csv, io, json, re, sys, urllib.request
-from datetime import datetime
+import argparse, csv, html, io, json, re, sys, urllib.request
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("America/Denver")
@@ -57,6 +57,89 @@ def iso(ts):
 
 
 # ---------------------------------------------------------------- resort
+
+def text(v):
+    """HTML or plain feed text -> clean plain text, None for '--' and blanks."""
+    if v is None:
+        return None
+    s = html.unescape(re.sub(r"<[^>]+>", " ", str(v)))
+    s = re.sub(r"\s+", " ", s.replace("\xa0", " ")).strip()
+    return None if s in ("", "--") else s
+
+
+def clip(s, n):
+    """Cut at the last sentence end before n characters."""
+    if not s or len(s) <= n:
+        return s
+    cut = s[:n]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    return cut[: end + 1] if end > n // 3 else cut.rsplit(" ", 1)[0] + "…"
+
+
+def report_body(s):
+    """Drop the dateline and greeting sentences from the resort's morning report."""
+    if not s:
+        return s
+    s = re.sub(r"^[A-Z][a-z]+ \d{1,2}, \d{4}\s*-\s*", "", s)
+    parts = re.split(r"(?<=[.!?])\s+", s)
+    skip = re.compile(r"good morning|this is \w+ with|remember the easiest|ikon pass app", re.I)
+    return " ".join(p for p in parts if not skip.search(p)) or None
+
+
+def resort_weather(cc):
+    out = {}
+    for key, name in (("Base", "base"), ("MidMountain", "mid_mountain"), ("Summit", "summit")):
+        c = cc.get(key) or {}
+        if not c:
+            continue
+        out[name] = {
+            "observed_at": iso(c.get("FeedSavedTime")),
+            "temp_f": num(c.get("TemperatureF")), "wind_chill_f": num(c.get("WindChillF")),
+            "wind_mph": num(c.get("WindStrengthMph")), "gust_mph": num(c.get("WindGustsMph")),
+            "wind_dir": text(c.get("WindDirection")), "skies": text(c.get("Skies")),
+            "high_f": num(c.get("TemperatureHighF")), "low_f": num(c.get("TemperatureLowF")),
+        }
+    return out or None
+
+
+LEVELS = {"GreenCircle": "green", "BlueSquare": "blue", "BlueBlackSquare": "blue_black",
+          "BlackDiamond": "black", "DoubleBlackDiamond": "double_black"}
+
+
+def lift_status(l):
+    st = (l.get("StatusEnglish") or l.get("Status") or "").lower().replace("_", " ")
+    if "hold" in st:
+        return "hold"
+    if st == "open":
+        return "open"
+    if l.get("StatusId") == 0:  # green dot on the resort's page: runs today (says "scheduled" before opening)
+        return "scheduled"
+    return "closed"
+
+
+def lifts_trails(areas):
+    lifts, levels, groomed = [], {}, []
+    day = datetime.now(TZ).strftime("%A")
+    for a in areas:
+        name = (a.get("Name") or "").lower()
+        if any(w in name for w in ("snowshoe", "activities", "boundary", "uphill", "food")):
+            continue
+        for l in a.get("Lifts") or []:
+            h = (l.get("Hours") or {}).get(day) or {}
+            lifts.append({"name": (l.get("Name") or "").strip(), "status": lift_status(l),
+                          "type": text(l.get("LiftType")),
+                          "hours": f"{h['Open']}–{h['Close']}" if isinstance(h, dict) and h.get("Open") else None})
+        for t in a.get("Trails") or []:
+            lvl = "park" if "park" in name else LEVELS.get(t.get("TrailIcon"), "other")
+            st = (t.get("StatusEnglish") or "").lower()
+            is_open = "open" in st
+            c = levels.setdefault(lvl, {"open": 0, "total": 0})
+            c["total"] += 1
+            c["open"] += is_open
+            if is_open and t.get("Grooming") == "Yes":
+                groomed.append((t.get("Name") or "").strip())
+    return {"lifts": lifts or None, "trails_by_level": levels or None, "groomed_runs": sorted(groomed) or None}
+
 def parse_resort(feed):
     snow = feed.get("SnowReport") or {}
 
@@ -69,6 +152,8 @@ def parse_resort(feed):
             "elevation_ft": elev,
             "new_24h_in": num(a.get("Last24HoursIn")),
             "new_48h_in": num(a.get("Last48HoursIn")),
+            "new_72h_in": num(a.get("Last72HoursIn")),
+            "new_7d_in": num(a.get("Last7DaysIn")),
             "base_depth_in": num(a.get("BaseIn")),
             "season_total_in": num(top("SeasonTotalIn")),
         }
@@ -81,6 +166,18 @@ def parse_resort(feed):
         "lifts_open": num(top("TotalOpenLifts")), "lifts_total": num(top("TotalLifts")),
         "trails_open": num(top("TotalOpenTrails")), "trails_total": num(top("TotalTrails")),
         "comment": None,
+        # Optional extras (SPEC.md 6.1, "resort extras"); any of them may be null.
+        "operating_status": text(feed.get("OperatingStatus")),
+        "conditions": text(snow.get("BaseConditions")),
+        "storm_total_in": num(top("StormTotalIn")),
+        "open_terrain_acres": num(top("OpenTerrainAcres")),
+        "total_terrain_acres": num(top("TotalTerrainAcres")),
+        "groomed_trails": num(top("GroomedTrails")),
+        "night_trails_open": num(top("OpenNightTrails")),
+        "notice": clip(text(snow.get("Alert")), 280),
+        "report_text": clip(report_body(text(snow.get("Report"))), 700),
+        "weather": resort_weather(feed.get("CurrentConditions") or {}),
+        **lifts_trails(feed.get("MountainAreas") or []),
     }
     vals = [v for k in ("mid_mountain", "summit") for v in out[k].values()]
     if all(v is None for v in vals) or out["reported_at"] is None:
@@ -129,15 +226,20 @@ def summary(resort, fc):
     if resort:
         s, m = resort["summit"]["new_24h_in"], resort["mid_mountain"]["new_24h_in"]
         if s is not None and m is not None:
-            parts.append(f"Resort report: {s} in at the summit and {m} in at mid-mountain in the last 24 hours.")
+            parts.append(f"{s} in of new snow at the summit and {m} in at mid-mountain in the last 24 hours."
+                         if (s or m) else "No new snow in the last 24 hours.")
         elif s is not None or m is not None:
-            parts.append(f"Resort report: {s if s is not None else m} in in the last 24 hours.")
+            parts.append(f"{s if s is not None else m} in of new snow in the last 24 hours.")
+        if resort.get("lifts_open") is not None and resort.get("trails_open") is not None:
+            cond = f" on {resort['conditions'].lower()}" if resort.get("conditions") else ""
+            parts.append(f"{resort['lifts_open']} lifts and {resort['trails_open']} runs open{cond}.")
     storm = False
     if fc:
         d = [x or 0 for x in fc]
         t72, t48 = sum(d[:3]), sum(d[:2])
         storm = t48 >= 6
-        parts.append(f"Forecast for the summit: about {round(t72)} in over the next 3 days (modeled).")
+        parts.append(f"The summit forecast shows about {round(t72)} in over the next 3 days." if t72 >= 0.5
+                     else "No real snow in the summit forecast for the next 3 days.")
     return {"text": " ".join(parts) or None, "storm_alert": storm}
 
 
@@ -146,16 +248,106 @@ def forecast():
     return [num(x) or 0 for x in j["daily"]["snowfall_sum"]]
 
 
-def skipped_cams(now):
-    base = {"source": "resort", "frame_time": None, "reading_in": None, "confidence": None, "status": "skipped",
-            "note": "Camera reading is not automated yet."}
-    return [
-        dict(base, cam="mid_mountain", cam_name="Mid Mountain Snow Cam (Thunderhead)", elevation_ft=9080,
-             cleared_daily_at="05:00", window="24 hr to 5:00 a.m. clearing (official stake)"),
-        dict(base, cam="summit", cam_name="Champagne Powder Snow Cam (Sunshine Peak)", elevation_ft=10384,
-             cleared_daily_at="16:00", window="Overnight, since 4:00 p.m. clearing (unofficial)"),
-    ]
+OM_NEXT24_URL = ("https://api.open-meteo.com/v1/forecast?latitude=40.4487&longitude=-106.7469&elevation=3144"
+                 "&hourly=snowfall&forecast_hours=24&precipitation_unit=inch&timezone=America%2FDenver")
 
+
+def forecast_next24():
+    """Modeled summit snowfall for the next 24 hours from this run, saved so tomorrow's report can be compared to it."""
+    j = json.loads(fetch(OM_NEXT24_URL))
+    return round(sum(num(x) or 0 for x in j["hourly"]["snowfall"]), 1)
+
+
+
+# ---------------------------------------------------------------- history
+SEASON_URL = ("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/"
+              "{id}|id=\"\"|name/{start},{end}/WTEQ::value,WTEQ::median_1991,SNWD::value")
+
+
+def season_start(today):
+    return date(today.year if today.month >= 10 else today.year - 1, 10, 1)
+
+
+def parse_season(text):
+    rows = list(csv.reader(l for l in text.splitlines() if l.strip() and not l.startswith("#")))[1:]
+    out = {"dates": [], "depth_in": [], "swe_in": [], "swe_median_in": []}
+    for r in rows:
+        if len(r) < 4:
+            continue
+        out["dates"].append(r[0]); out["swe_in"].append(num(r[1]))
+        out["swe_median_in"].append(num(r[2])); out["depth_in"].append(num(r[3]))
+    if not out["dates"]:
+        raise ValueError("no season rows")
+    return out
+
+
+LAST_URL = ("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/"
+            "{id}|id=\"\"|name/{start},{end}/SNWD::value,WTEQ::value")
+LAST_SEASON_ID = "825:CO:SNTL"  # Tower: drawn as a faint "last season" ridge behind this season's lines
+
+
+def last_season(now, snotel_dir=None):
+    """Tower depth and water for the same stretch of last season (Oct 1 to 30 days past today's date), or None."""
+    start = season_start(now.date())
+    ly_start = date(start.year - 1, 10, 1)
+    try:
+        ly_end = date(now.year - 1, now.month, now.day) + timedelta(days=30)
+    except ValueError:  # Feb 29
+        ly_end = date(now.year - 1, now.month, 28) + timedelta(days=30)
+    try:
+        if snotel_dir:
+            txt = open(f"{snotel_dir}/{LAST_SEASON_ID.replace(':', '_')}.lastseason.csv").read()
+        else:
+            txt = fetch(LAST_URL.format(id=LAST_SEASON_ID, start=ly_start.isoformat(), end=ly_end.isoformat()))
+        rows = list(csv.reader(l for l in txt.splitlines() if l.strip() and not l.startswith("#")))[1:]
+        out = {"id": LAST_SEASON_ID, "season_start": ly_start.isoformat(), "dates": [], "depth_in": [], "swe_in": []}
+        for r in rows:
+            if len(r) >= 3:
+                out["dates"].append(r[0]); out["depth_in"].append(num(r[1])); out["swe_in"].append(num(r[2]))
+        if not out["dates"]:
+            raise ValueError("no rows")
+        return out
+    except Exception as e:
+        print(f"WARN last season: {e}", file=sys.stderr)
+        return None
+
+
+def build_history(old, resort, now, snotel_dir=None, fc24=None):
+    """history.json: whole-season SNOTEL series (refetched daily) + one resort row per day (appended)."""
+    h = {"schema_version": 1, "season_start": season_start(now.date()).isoformat(),
+         "updated_at": now.isoformat(timespec="seconds"), "snotel": {}, "resort": []}
+    if old.get("season_start") == h["season_start"]:
+        h["resort"] = old.get("resort") or []
+        h["snotel"] = old.get("snotel") or {}
+    for sid, name, zone, elev in SNOTEL:
+        try:
+            if snotel_dir:
+                txt = open(f"{snotel_dir}/{sid.replace(':', '_')}.season.csv").read()
+            else:
+                txt = fetch(SEASON_URL.format(id=sid, start=h["season_start"], end=now.date().isoformat()))
+            h["snotel"][sid] = {"name": name, "zone": zone, "elevation_ft": elev, **parse_season(txt)}
+        except Exception as e:
+            print(f"WARN season {name}: {e}", file=sys.stderr)
+    ls = last_season(now, snotel_dir)
+    if ls:
+        h["last_season"] = ls
+    elif old.get("last_season"):
+        h["last_season"] = old["last_season"]
+    if resort and not resort.get("stale"):
+        day = (resort.get("reported_at") or now.isoformat())[:10]
+        row = {"date": day,
+               "mid_base_in": resort["mid_mountain"]["base_depth_in"], "summit_base_in": resort["summit"]["base_depth_in"],
+               "mid_24h_in": resort["mid_mountain"]["new_24h_in"], "summit_24h_in": resort["summit"]["new_24h_in"],
+               "season_total_in": resort["summit"]["season_total_in"],
+               "storm_total_in": resort.get("storm_total_in"),
+               # Forecast made at this run for the next 24 h at the summit (modeled); compare with the next day's summit_24h_in.
+               "fc_next24_in": fc24}
+        same = [r for r in h["resort"] if r.get("date") == day]
+        if same and same[0].get("fc_next24_in") is not None:
+            row["fc_next24_in"] = same[0]["fc_next24_in"]  # keep the morning forecast; later storm-day runs don't overwrite it
+        h["resort"] = [r for r in h["resort"] if r.get("date") != day] + [row]
+        h["resort"].sort(key=lambda r: r["date"])
+    return h
 
 # ---------------------------------------------------------------- validate
 def validate(d):
@@ -178,6 +370,9 @@ def main():
     ap.add_argument("--resort-file")
     ap.add_argument("--snotel-dir", help="dir with <id with : replaced by _>.csv instead of fetching")
     ap.add_argument("--no-forecast", action="store_true")
+    ap.add_argument("--history", default="history.json", help="season history file to update ('' to skip)")
+    ap.add_argument("--only-if-stormy", action="store_true",
+                    help="extra daytime runs: do nothing unless it snowed 2+ in or 2+ in is forecast in 24 h")
     a = ap.parse_args()
     now = datetime.now(TZ)
     try:
@@ -187,6 +382,16 @@ def main():
     except (OSError, ValueError):
         old = {}
     status, errors = {}, []
+    if a.only_if_stormy:
+        r = old.get("resort") or {}
+        fell = ((r.get("summit") or {}).get("new_24h_in") or 0) >= 2
+        try:
+            coming = forecast_next24() >= 2
+        except Exception:
+            coming = False
+        if not (fell or coming or (old.get("summary") or {}).get("storm_alert")):
+            print("Not a storm day; skipping this extra run.")
+            return 0
 
     try:
         feed = json.load(open(a.resort_file)) if a.resort_file else json.loads(fetch(RESORT_URL))
@@ -235,7 +440,7 @@ def main():
         "summary": sm,
         "resort": resort,
         "snotel": snotel,
-        "webcam_stakes": skipped_cams(now),
+        "webcam_stakes": [],  # cam reading not automated; the page just links the cams (SPEC.md 6.1)
         "cross_check": {"flags": flags_for(fresh_resort, [s for s in snotel if not s.get("stale")])},
         "source_status": status,
     }
@@ -243,6 +448,21 @@ def main():
     with open(a.out, "w") as f:
         json.dump(data, f, indent=2, allow_nan=False); f.write("\n")
     print(f"Wrote {a.out}: {status}")
+    if a.history:
+        try:
+            old_h = json.load(open(a.history))
+        except (OSError, ValueError):
+            old_h = {}
+        fc24 = None
+        if not a.no_forecast:
+            try:
+                fc24 = forecast_next24()
+            except Exception as e:
+                print(f"WARN next-24h forecast: {e}", file=sys.stderr)
+        h = build_history(old_h, resort, now, a.snotel_dir, fc24)
+        with open(a.history, "w") as f:
+            json.dump(h, f, separators=(",", ":"), allow_nan=False); f.write("\n")
+        print(f"Wrote {a.history}: {len(h['resort'])} resort days, {len(h['snotel'])} SNOTEL series")
     for e in errors:
         print("WARN", e, file=sys.stderr)
     return 0

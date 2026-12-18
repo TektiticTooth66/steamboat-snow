@@ -12,7 +12,8 @@ python3 -m http.server 8000
 ## Files
 - `index.html`, `styles.css`, `app.js` – the page. Zones and stations live in `CONFIG` at the top of `app.js`.
 - `data.sample.json` – example of the daily file (schema v1, SPEC.md §6.1).
-- `data.json` – written each morning by the GitHub Actions job. Not committed by hand.
+- `data.json`, `history.json` – written each morning by the GitHub Actions job. Not committed by hand.
+- `fonts/` – Barlow and Barlow Condensed (SIL Open Font License), self-hosted. `og.png`, `icon.svg`, `apple-touch-icon.png` – share preview and icons.
 - `scripts/update_data.py` – the job's script (Python, standard library only). `scripts/fixtures/` holds test inputs.
 - `.github/workflows/update-data.yml` – the schedule (daily, plus a manual "Run workflow" button).
 

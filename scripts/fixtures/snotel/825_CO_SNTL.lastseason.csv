@@ -1,0 +1,171 @@
+#------------------------------------------------- WARNING --------------------------------------------
+# 
+# The data you have obtained from this automated Natural Resources Conservation Service 
+# database are subject to revision regardless of indicated Quality Assurance level. 
+# Data are released on condition that neither the NRCS nor the United States Government 
+# may be held liable for any damages resulting from its use. 
+# 
+# SNOTEL air temperature data contains a known bias. This bias is rooted in the sensor 
+# conversion equation and varies through the output range. Solutions are in development. 
+# For more information go to Air Temperature Bias Correction. 
+# 
+# Help and Tutorials: https://www.nrcs.usda.gov/sites/default/files/2023-03/Report%20Generator%20Help%20Guide.pdf
+# Air Temperature Bias Correction: https://www.nrcs.usda.gov/wps/portal/wcc/home/snowClimateMonitoring/temperature/temperatureBiasCorrection/
+# 
+# Support Contact: FPACITServiceDesk@usda.gov
+# 
+#------------------------------------------------------------------------------------------------------
+# 
+# Reporting Frequency: Daily
+# Date Range: 2025-10-01 to 2026-01-17
+# Report Instantaneous Data As: Start of Day
+#
+# Data for the following site(s) are contained in this file:
+#
+#	SNOTEL 825: Tower, CO
+# 
+# Data items provided in this file:
+#
+# Element Name           Value Type  Function Type  Function Duration             Base Data  Measurement Units  Sensor Depth  Element Code  Description                                                                                        
+# Snow Depth             Value       None           Instantaneous - Start of Day  N/A        Inches             N/A           SNWD          Total snow depth                                                                                   
+# Snow Water Equivalent  Value       None           Instantaneous - Start of Day  N/A        Inches             N/A           WTEQ          Depth of water that would theoretically result if the entire snowpack were melted instantaneously  
+# 
+# Quality Control flags included:
+#
+# Flag    Name                Description
+#  V      Valid               Validated Data
+#  N      No Profile          No profile for automated validation
+#  E      Edit                Edit, minor adjustment for sensor noise
+#  K      Estimate            Estimate
+#  C      Correction          A different equation has been applied to the original sensor voltage
+#  B      Back Estimate       Regression-based estimate for homogenizing collocated Snow Course and Snow Pillow data sets
+#  X      External Estimate   External estimate
+#  S      Suspect             Suspect data
+#  M      Missing             Value is missing
+# 
+# Quality Assurance flags included:
+#
+# Flag    Name                Description
+#  U      Unknown             Unknown
+#  R      Raw                 No Human Review
+#  P      Provisional         Preliminary Human Review
+#  A      Approved            Processing and Final Review Completed
+# 
+#------------------------------------------------------------------------------------------------------
+# 
+# Tower (825) 
+# Colorado  SNOTEL Site - 10610 ft
+# Reporting Frequency: Daily; Date Range: 2025-10-01 to 2026-01-17
+#
+# As of: Dec 18, 2026, 9:17:43 AM GMT-08:00
+#
+Date,Snow Depth (in) Start of Day Values,Snow Water Equivalent (in) Start of Day Values
+2025-10-01,0,0.0
+2025-10-02,0,0.0
+2025-10-03,0,0.0
+2025-10-04,0,0.0
+2025-10-05,0,0.0
+2025-10-06,0,0.0
+2025-10-07,0,0.0
+2025-10-08,0,0.0
+2025-10-09,0,0.0
+2025-10-10,0,0.0
+2025-10-11,1,0.0
+2025-10-12,0,0.0
+2025-10-13,3,0.5
+2025-10-14,1,0.5
+2025-10-15,0,0.0
+2025-10-16,0,0.0
+2025-10-17,0,0.0
+2025-10-18,0,0.0
+2025-10-19,0,0.0
+2025-10-20,0,0.0
+2025-10-21,2,0.3
+2025-10-22,2,0.3
+2025-10-23,1,0.3
+2025-10-24,1,0.3
+2025-10-25,1,0.2
+2025-10-26,1,0.2
+2025-10-27,3,0.3
+2025-10-28,4,0.7
+2025-10-29,4,0.7
+2025-10-30,4,0.7
+2025-10-31,4,0.7
+2025-11-01,4,0.7
+2025-11-02,4,0.7
+2025-11-03,3,0.7
+2025-11-04,3,0.7
+2025-11-05,3,0.7
+2025-11-06,2,0.6
+2025-11-07,5,0.9
+2025-11-08,5,1.0
+2025-11-09,5,1.0
+2025-11-10,4,1.0
+2025-11-11,4,1.0
+2025-11-12,4,1.0
+2025-11-13,4,1.0
+2025-11-14,4,1.0
+2025-11-15,4,1.0
+2025-11-16,4,1.0
+2025-11-17,6,1.3
+2025-11-18,7,1.8
+2025-11-19,7,1.8
+2025-11-20,7,1.8
+2025-11-21,7,1.8
+2025-11-22,7,1.8
+2025-11-23,7,1.8
+2025-11-24,7,1.8
+2025-11-25,7,1.8
+2025-11-26,8,1.8
+2025-11-27,8,1.9
+2025-11-28,8,1.9
+2025-11-29,15,2.7
+2025-11-30,15,2.9
+2025-12-01,17,3.3
+2025-12-02,17,3.3
+2025-12-03,17,3.3
+2025-12-04,19,3.9
+2025-12-05,19,3.9
+2025-12-06,31,5.3
+2025-12-07,40,7.8
+2025-12-08,38,8.0
+2025-12-09,38,8.4
+2025-12-10,36,8.9
+2025-12-11,36,9.0
+2025-12-12,34,9.0
+2025-12-13,34,9.0
+2025-12-14,32,9.0
+2025-12-15,32,9.0
+2025-12-16,31,9.0
+2025-12-17,31,9.0
+2025-12-18,31,9.0
+2025-12-19,31,9.0
+2025-12-20,30,9.0
+2025-12-21,38,10.5
+2025-12-22,37,10.5
+2025-12-23,36,10.5
+2025-12-24,36,10.5
+2025-12-25,35,10.5
+2025-12-26,36,10.8
+2025-12-27,36,10.8
+2025-12-28,48,12.4
+2025-12-29,48,12.6
+2025-12-30,46,12.7
+2025-12-31,45,12.8
+2026-01-01,44,12.8
+2026-01-02,47,13.9
+2026-01-03,54,15.6
+2026-01-04,52,15.6
+2026-01-05,51,15.6
+2026-01-06,56,16.5
+2026-01-07,55,16.5
+2026-01-08,54,16.6
+2026-01-09,64,17.4
+2026-01-10,63,17.5
+2026-01-11,61,17.5
+2026-01-12,59,17.6
+2026-01-13,58,17.6
+2026-01-14,57,17.6
+2026-01-15,56,17.6
+2026-01-16,55,17.6
+2026-01-17,57,17.7

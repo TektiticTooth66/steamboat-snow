@@ -20,7 +20,7 @@ A static website that tracks snowfall and weather for Steamboat Springs, Colorad
 8. Non-commercial site. No ads or affiliate links (Open-Meteo free tier terms).
 
 ## Zones (see SPEC.md for coordinates)
-Town ~6,700 ft · Base ~6,900 ft · Mid-mountain ~9,000 ft · Summit ~10,500 ft · Backcountry passes (Buffalo Pass, Rabbit Ears)
+Town ~6,700 ft · Base ~6,900 ft · Mid-mountain ~9,000 ft · Summit ~10,500 ft · Rabbit Ears Pass (Buffalo Pass zone removed 2026-12-18)
 
 ## Working style
 - Keep `app.js` readable: one fetch function per source, one render function per page section.
