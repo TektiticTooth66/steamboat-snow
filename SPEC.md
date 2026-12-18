@@ -9,13 +9,13 @@ One page that answers "how much snow, where on the mountain, and what's coming" 
 ## 2. Architecture
 
 ```
-Browser (live, every page load)              Hermes (scheduled, once each morning ~6:15 a.m. MT)
-- Open-Meteo forecast, per zone               - Resort snow report (mid-mountain + summit stake, lifts, trails)
+Browser (live, every page load)              GitHub Actions job (daily, ~5:45 a.m. MT)
+- Open-Meteo forecast, per zone               - Resort report feed (mid-mountain + summit, lifts, trails)
 - NWS alerts, forecast text, snowfall grid    - SNOTEL: Tower, Dry Lake, Rabbit Ears
-- NWS latest observation (town)               - Webcam stake frame read (cross-check only)
-            |                                 - Short written summary
+- NWS latest observation (town)               - Stake cam reading: NOT automated (fields kept, status "skipped")
+            |                                 - Templated summary (no AI)
             v                                              |
-      index.html + app.js  <---- fetch('data.json') -------+  (Hermes commits data.json to the repo)
+      index.html + app.js  <---- fetch('data.json') -------+  (the job commits data.json to the repo)
 ```
 
 Files: `index.html`, `styles.css`, `app.js`, `data.json`, `data.sample.json` (for local testing), `README.md`.
@@ -41,16 +41,16 @@ Stake coordinates come from OpenSnow's station list for Steamboat. SNOTEL ids an
 ## 4. Page layout (mobile first, top to bottom)
 
 1. **Header.** "Steamboat Snow Report", the last-updated time, and an NWS alert banner when there are active alerts (red for warnings, amber for advisories and watches). Tapping the banner opens the alert text.
-2. **Morning summary.** Two or three lines from Hermes ("Resort report, updated 6:12 a.m."). Hidden if `data.json` is missing or stale.
+2. **Morning summary.** One or two generated lines ("Resort report, updated 6:12 a.m."). Hidden if `data.json` is missing or stale.
 3. **Zone cards.** One card per zone, stacked on mobile and in a grid on desktop. Each card shows:
    - Measured: 24 h / 48 h / base depth (resort or SNOTEL), each with a `MEASURED` tag, its source and its time.
    - Modeled: current temp, wind and gusts, last-24 h snowfall, next-24 h and next-72 h snowfall, each with a `MODELED` tag.
-   - A flag icon when Hermes marked a cross-check disagreement.
+   - A flag icon when the job marked a cross-check disagreement.
 4. **Elevation snow gap.** A small bar chart of modeled next-72 h snowfall for each zone, town to summit. It shows how much more snow falls up high.
 5. **7-day forecast.** A daily strip for the summit and base, each day with high and low temp, snowfall and weather icon. Below it, the NWS written forecast for the town point (first 4 periods).
 6. **Storm and wind panel.** Peak gusts at the summit over the next 48 h (possible lift holds above ~40 mph), freezing level, and NWS gridpoint snowfall against Open-Meteo for the next 48 h at the town point.
 7. **Resort status.** Lifts open/total, trails open/total and the resort's own comment, from `data.json`. Links to the resort's snow report and webcam pages.
-8. **Webcam stake check.** For each of the resort's two snow stake cams: Hermes's reading, the time window it covers, confidence and status (accepted / flagged / skipped). A link to the resort's cam page, not an embedded image.
+8. **Webcam stake check.** For each of the resort's two snow stake cams: the cam reading, the time window it covers, confidence and status (accepted / flagged / skipped). A link to the resort's cam page, not an embedded image.
 9. **Footer.** "Weather data by Open-Meteo.com" (link, CC BY 4.0), "Forecasts and alerts: National Weather Service", "Snowpack: USDA NRCS SNOTEL", "Resort data: Steamboat Ski Resort snow report". Note: modeled numbers are estimates.
 
 ## 5. Live sources (browser)
@@ -86,7 +86,7 @@ Stake coordinates come from OpenSnow's station list for Steamboat. SNOTEL ids an
   5. `GET https://api.weather.gov/alerts/active?point=40.4850,-106.8317` for alerts. Also query the summit point and merge the results by alert `id`, since mountain zones can have their own warnings.
 - On HTTP 429 or 5xx, retry once after 5 s, then show "NWS unavailable".
 
-## 6. Daily data (Hermes into data.json)
+## 6. Daily data (GitHub Actions into data.json)
 
 ### 6.1 `data.json` format (contract)
 
@@ -144,64 +144,41 @@ Stake coordinates come from OpenSnow's station list for Steamboat. SNOTEL ids an
 
 Rules:
 - All times are ISO 8601 with the America/Denver offset. Depths and new snow are in inches, temperatures in °F.
-- Any value Hermes can't get is `null`, never a guess. A whole section can be `null`.
+- Any value the job can't get is `null`, never a guess. A whole section can be `null`.
 - `confidence` is one of `high | medium | low`. `status` is one of `accepted | flagged | skipped`. `source` is `resort` or, only when a resort cam is down, `opensnow`.
 - `webcam_stakes` replaced the single `webcam_stake` object on 2026-12-18, before any data.json was published, so it stays schema_version 1.
-- `storm_alert` is true when the forecast shows 6+ inches in 48 h at the summit (Hermes also pings Ethan when it's true).
+- `storm_alert` is true when the forecast shows 6+ inches in 48 h at the summit.
 - The site treats `generated_at` older than 36 h as stale.
-- Bump `schema_version` when the format changes, and update `app.js` and the Hermes prompt in the same change.
+- Bump `schema_version` when the format changes, and update `app.js` and `scripts/update_data.py` in the same change.
 
-### 6.2 SNOTEL pull (for Hermes)
+### 6.2 SNOTEL pull
 The NRCS report generator serves CSV with no key. Daily values for the last 8 days, one station per request:
 ```
 https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/825:CO:SNTL|id=""|name/-7,0/WTEQ::value,SNWD::value,PREC::value,TOBS::value
 ```
 Swap in `457:CO:SNTL` (Dry Lake) and `709:CO:SNTL` (Rabbit Ears). Lines starting with `#` are header comments. The column header is `Date,Snow Water Equivalent (in),Snow Depth (in),Precipitation Accumulation (in),Air Temperature Observed (degF)`. Take the latest row, and compute the 24 h change from the row before. (Hourly variant: replace `daily` with `hourly` and `-7,0` with `-47,0`.) The NRCS AWDB REST API at `wcc.sc.egov.usda.gov/awdbRestApi/` is an alternative.
 
-## 7. Hermes task prompt
+## 7. Daily job (GitHub Actions, free, no AI)
 
-Two scheduled runs, America/Denver, Nov through Apr:
-- **4:50 a.m. cam read.** The mid-mountain stake is cleared at 5:00 a.m., so a frame taken after that shows almost nothing. This run only reads both stake cams (step 3) and saves the result to `cam-reading.json` in Hermes's own workspace, never in the repo.
-- **6:15 a.m. main run.** Everything else. It picks up `cam-reading.json` from the 4:50 run.
+`.github/workflows/update-data.yml` runs `scripts/update_data.py` (Python standard library only, no secrets) every day at 12:45 UTC (5:45 a.m. MST, 6:45 a.m. MDT) with a 13:45 UTC backup run that is skipped if data.json was committed in the last 3 hours. It can also be started by hand (Actions tab, "Run workflow"). The commit uses the workflow's own `GITHUB_TOKEN` (`contents: write`) and touches only `data.json`.
 
-Both cams are listed on the resort's [Live Cams page](https://www.steamboat.com/the-mountain/live-cams):
+Sources:
+- **Resort report:** the JSON feed `https://mtnpowder.com/feed?resortId=6` (Steamboat), the same feed the mountain report page loads. Fields used: `SnowReport.MidMountainArea` / `SummitArea` (`Last24HoursIn`, `Last48HoursIn`, `BaseIn`), `SnowReport.LastUpdate`, `SeasonTotalIn`, `TotalOpenLifts`, `TotalLifts`, `TotalOpenTrails`, `TotalTrails` (all inside `SnowReport`). No browser is needed. Season total is one resort-wide number, shown on both zones. Missing values stay `null`. `comment` is always `null` (the feed's report text is long HTML).
+- **SNOTEL:** the CSV in section 6.2 for Tower, Rabbit Ears and Dry Lake.
+- **Summary:** a template from the resort numbers plus the Open-Meteo summit forecast. `storm_alert` is true at 6+ in within 48 h.
+- **Cross-check flags:** the two SNOTEL-versus-resort rules only (resort 10+ in with no SNOTEL gain of 2+ in, or resort 0 with two stations up 4+ in).
+- **Stake cams:** `webcam_stakes` always holds both cams with `status: "skipped"` and the note "Camera reading is not automated yet."
 
-| Cam | Where | Elev | Cleared | What a 4:50 a.m. frame shows |
-|---|---|---|---|---|
-| Mid Mountain Snow Cam | Thunderhead Lodge | 9,080 ft | 5:00 a.m. daily | Full 24 h, the same window as the resort's official number |
-| Champagne Powder® Snow Cam | Top of Sunshine Peak | 10,384 ft | 4:00 p.m. daily | Overnight snow since 4 p.m. (the resort calls it unofficial) |
+Failure handling:
+- Each source is independent. If one fails, its previous section is kept with `"stale": true` (the page says it is old) and the run still succeeds.
+- `source_status` in data.json records `ok`, `stale` or `failed` per source.
+- If every source fails, the script exits with an error, writes nothing, and the workflow run shows red (GitHub emails the repo owner on failed scheduled runs by default). The site greys out data older than 36 h.
+- Output is validated (required keys, timestamp format, no NaN) before it is written.
+- Scheduled workflows are paused by GitHub after 60 days without repo activity. The daily data commit counts as activity, so this should not happen while the job works.
 
-The page has no direct image URLs (the feeds load by script), so Hermes needs a browser and takes a screenshot of the cam player. Fallback: if a resort cam won't load, use OpenSnow's "Snow Stake Mid-Mtn" Powder Vision cam for mid-mountain and set `source` to `opensnow`.
+Test locally: `python3 scripts/update_data.py --out /tmp/data.json --resort-file scripts/fixtures/resort.json --snotel-dir scripts/fixtures/snotel --no-forecast`
 
-The prompt:
-
-```
-You maintain data.json for the Steamboat Snow Report site in the GitHub repo <OWNER>/<REPO> (branch main).
-Each morning, build a fresh data.json that follows schema_version 1 exactly (see SPEC.md section 6.1 in the repo), then commit it with the message "data: daily update YYYY-MM-DD".
-
-1. RESORT REPORT. Open the Steamboat mountain report page (https://www.steamboat.com/the-mountain/mountain-report; if it moved, find the official snow report on steamboat.com). Record, for mid-mountain and summit separately: new snow 24 h, 48 h, base depth, season total; plus lifts open/total, trails open/total, the report time, and a comment of at most 280 characters. Copy numbers exactly as published. If a value is not shown, use null. Do not estimate.
-
-2. SNOTEL. Download the daily CSV for 825:CO:SNTL (Tower, zone buffalo_pass), 709:CO:SNTL (Rabbit Ears, zone rabbit_ears) and 457:CO:SNTL (Dry Lake, zone cross_check) using the URL pattern in SPEC.md section 6.2. Use the latest row; compute 24 h changes from the previous row. Use null for blank cells.
-
-3. WEBCAM STAKES (cross-check only; done by the 4:50 a.m. run, then read from cam-reading.json). Open https://www.steamboat.com/the-mountain/live-cams in a browser. For each of the two snow stake cams, "Mid Mountain Snow Cam" (Thunderhead, 9,080 ft, cleared 5:00 a.m.) and "Champagne Powder Snow Cam" (Sunshine Peak, 10,384 ft, cleared 4:00 p.m.), take ONE still frame of the live view. Read the new snow on the stake in inches and rate your confidence high/medium/low. Fill webcam_stakes with cam, cam_name, elevation_ft, source "resort", cleared_daily_at, window ("24 hr to 5:00 a.m. clearing (official stake)" or "Overnight, since 4:00 p.m. clearing (unofficial)"), frame_time, reading_in, confidence, status and note. Set status "skipped" with a note if it is too dark, the lens is fogged or covered, the stake is buried or plastered, or you cannot read the markings. If a resort cam will not load, you may use OpenSnow's Snow Stake Mid-Mtn cam for mid-mountain with source "opensnow"; otherwise mark it skipped. Never invent a reading. Do not store, commit or republish the image.
-
-4. CROSS-CHECK. Compare the resort mid-mountain and summit 24 h numbers against each other, the cam readings, and SNOTEL depth changes. Add a flag to cross_check.flags (zone "mid_mountain" or "summit") when:
-   - the mid-mountain cam and the resort mid-mountain 24 h differ by more than 3 in (set that cam's status "flagged"),
-   - the summit cam's overnight reading is more than 3 in above the resort summit 24 h (overnight can't exceed 24 h; set status "flagged"),
-   - resort summit 24 h is 10+ in but no SNOTEL station shows a depth gain of 2+ in,
-   - resort shows 0 but two or more SNOTEL stations gained 4+ in.
-   Flags inform readers. Never change or overwrite the resort's published numbers.
-
-5. SUMMARY. Using the resort numbers and the Open-Meteo forecast for the summit (lat 40.4487, lon -106.7469, elevation 3144, precipitation_unit=inch, timezone America/Denver, daily snowfall_sum), write 2–3 plain sentences: what fell, where, and what is coming in the next 72 hours. Say "about" for forecast numbers. Set storm_alert true if the summit forecast shows 6+ inches within 48 hours.
-
-6. NOTIFY. If storm_alert is true, or if more than one source failed, message Ethan on <Telegram/Discord> with a one-line summary.
-
-7. WRITE. Validate the JSON (it must parse, every key present, unknowns as null, times with -07:00 offset). Commit only data.json. Never commit secrets, tokens or images. If the whole run fails, leave the previous data.json in place and notify Ethan.
-```
-
-Notes:
-- Hermes needs a GitHub token with write access to this repo only (a fine-grained token). It lives in Hermes's own config, never in the repo.
-- Alternative to Hermes later: a Claude Code cloud scheduled task or a GitHub Actions cron can run the same prompt or script.
+Later option: read the stake cams (needs a vision model or a browser plus image reading, so a paid or local model).
 
 ## 8. Build order
 
@@ -211,10 +188,10 @@ Notes:
 4. `data.json` loading: summary, resort anchors, SNOTEL, webcam, flags, with stale and missing handling.
 5. Elevation gap chart, storm and wind panel.
 6. Footer credits, mobile polish, deploy to GitHub Pages.
-7. Set up the Hermes task against the live repo.
+7. Daily GitHub Actions job (done).
 
 ## 9. Open questions (checked 2026-12-18, see README notes)
-- Resort report URL is still https://www.steamboat.com/the-mountain/mountain-report. Its daily numbers load with JavaScript, so Hermes needs a real browser there.
+- Resort report URL is still https://www.steamboat.com/the-mountain/mountain-report. Its daily numbers load with JavaScript from the mtnpowder.com JSON feed (section 7), which the daily job reads directly.
 - The resort runs two snow stake cams of its own on https://www.steamboat.com/the-mountain/live-cams: Mid Mountain Snow Cam (official, cleared 5:00 a.m.) and Champagne Powder Snow Cam (summit, unofficial, cleared 4:00 p.m.). OpenSnow's Powder Vision mid-mountain cam is the fallback.
 - NWS CORS works from the browser.
 

@@ -1,0 +1,26 @@
+{
+ "LastUpdate": "2026-12-17T09:02:51-0700",
+ "SnowReport": {
+  "LastUpdate": "2026-12-17T05:55:32-0700",
+  "BaseArea": {
+   "BaseIn": 22,
+   "Last24HoursIn": 3,
+   "Last48HoursIn": 8
+  },
+  "MidMountainArea": {
+   "BaseIn": 22,
+   "Last24HoursIn": 3,
+   "Last48HoursIn": "8"
+  },
+  "SummitArea": {
+   "BaseIn": 39,
+   "Last24HoursIn": 2,
+   "Last48HoursIn": 11
+  },
+  "SeasonTotalIn": "56.5",
+  "TotalOpenLifts": 13,
+  "TotalLifts": 23,
+  "TotalOpenTrails": 41,
+  "TotalTrails": 184
+ }
+}

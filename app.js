@@ -1,6 +1,6 @@
 /* Steamboat Snow Report
  * Live in the browser: Open-Meteo (modeled, per elevation zone) and NWS (alerts, forecast, observations).
- * Daily file: data.json, written each morning by the Hermes task (resort report, SNOTEL, webcam check, summary).
+ * Daily file: data.json, written each morning by a GitHub Actions job (scripts/update_data.py: resort report, SNOTEL, summary).
  * No API keys. See SPEC.md and CLAUDE.md.
  */
 "use strict";
@@ -315,7 +315,7 @@ async function nwsAlerts() {
 }
 
 // ---------------------------------------------------------------------------
-// data.json (daily, from Hermes)
+// data.json (daily, from the GitHub Actions job)
 // ---------------------------------------------------------------------------
 async function loadDaily() {
   const sample = new URLSearchParams(location.search).has("sample");
@@ -375,7 +375,7 @@ function measuredBlock(zone, ctx) {
     const r = d && d.resort && d.resort[zone.resortKey];
     if (r) {
       parts.push(`<div class="block">
-        <div class="block-head">${tag("measured")}<span class="block-src">Resort snow stake · ${esc(fmtTime(d.resort.reported_at))}</span></div>
+        <div class="block-head">${tag("measured")}<span class="block-src">Resort snow stake · ${esc(fmtTime(d.resort.reported_at))}${d.resort.stale ? " · OLD: resort feed was down" : ""}</span></div>
         <div class="stats">${stat(fmtIn(r.new_24h_in, 0), "24 hr")}${stat(fmtIn(r.new_48h_in, 0), "48 hr")}${stat(fmtIn(r.base_depth_in, 0), "base depth")}</div>
         ${isNum(r.season_total_in) ? `<div class="block-src" style="margin-top:4px">Season total ${fmtIn(r.season_total_in, 0)}</div>` : ""}
       </div>`);
@@ -389,7 +389,7 @@ function measuredBlock(zone, ctx) {
     const s = d && Array.isArray(d.snotel) && d.snotel.find((x) => x.zone === zone.snotelZone);
     if (s) {
       parts.push(`<div class="block">
-        <div class="block-head">${tag("measured")}<span class="block-src">SNOTEL ${esc(s.name)} (${esc(s.id)}), ${fmtNum(s.elevation_ft)} ft · ${esc(s.observed_date || "")}</span></div>
+        <div class="block-head">${tag("measured")}<span class="block-src">SNOTEL ${esc(s.name)} (${esc(s.id)}), ${fmtNum(s.elevation_ft)} ft · ${esc(s.observed_date || "")}${s.stale ? " · OLD: SNOTEL was down" : ""}</span></div>
         <div class="stats">${stat(fmtIn(s.snow_depth_change_24h_in, 0), "24 hr depth Δ")}${stat(fmtIn(s.snow_depth_in, 0), "snow depth")}${stat(fmtIn(s.swe_in, 1), "water equiv.")}</div>
       </div>`);
     } else {
@@ -546,7 +546,7 @@ function renderResort(daily) {
     $("resort").innerHTML = `<div class="empty">${esc(daily.status || "Resort status not available.")}</div>${links}`;
     return;
   }
-  $("resort-meta").innerHTML = `${tag("measured")} Reported ${esc(fmtTime(r.reported_at))}`;
+  $("resort-meta").innerHTML = `${tag("measured")} Reported ${esc(fmtTime(r.reported_at))}${r.stale ? " (old, feed was down)" : ""}`;
   const frac = (a, b) => (isNum(a) ? `${a}${isNum(b) ? ` / ${b}` : ""}` : "–");
   $("resort").innerHTML = `<div class="kv">
       <div class="tile"><div class="v">${frac(r.lifts_open, r.lifts_total)}</div><div class="k">Lifts open</div></div>
@@ -559,7 +559,7 @@ function renderResort(daily) {
 function renderCam(daily) {
   const cams = (daily.data && Array.isArray(daily.data.webcam_stakes)) ? daily.data.webcam_stakes : [];
   const link = `<p class="links"><a href="${CONFIG.links.resortCams}" rel="noopener">See the resort's snow cams yourself</a></p>`;
-  const explain = `<p class="note">Each morning an AI reads one still frame from each of the resort's two snow stake cams. It's a cross-check on the resort's reported numbers, never a replacement.</p>`;
+  const explain = `<p class="note">Automatic reading of the resort's two snow stake cams isn't running yet. Open the cams yourself to see the stakes.</p>`;
   if (!cams.length) {
     $("cam").innerHTML = `<div class="empty">${esc(daily.status || "No webcam check today.")}</div>${explain}${link}`;
     return;
