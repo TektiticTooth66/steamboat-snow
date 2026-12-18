@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T11:01:10-07:00",
+  "generated_at": "2026-12-18T11:03:42-07:00",
   "summary": {
-    "text": "Resort report: 0 in at the summit and 0 in at mid-mountain in the last 24 hours. Forecast for the summit: about 0 in over the next 3 days (modeled).",
+    "text": "No new snow in the last 24 hours. 13 lifts and 43 runs open on packed powder / machine made. No real snow in the summit forecast for the next 3 days.",
     "storm_alert": false
   },
   "resort": {
@@ -12,6 +12,8 @@
       "elevation_ft": 9029,
       "new_24h_in": 0,
       "new_48h_in": 3,
+      "new_72h_in": 8,
+      "new_7d_in": 31,
       "base_depth_in": 21,
       "season_total_in": 54
     },
@@ -19,6 +21,8 @@
       "elevation_ft": 10315,
       "new_24h_in": 0,
       "new_48h_in": 2,
+      "new_72h_in": 11,
+      "new_7d_in": 43,
       "base_depth_in": 36,
       "season_total_in": 54
     },
@@ -26,7 +30,252 @@
     "lifts_total": 23,
     "trails_open": 43,
     "trails_total": 184,
-    "comment": null
+    "comment": null,
+    "operating_status": "Open",
+    "conditions": "Packed Powder / Machine Made",
+    "storm_total_in": 0,
+    "open_terrain_acres": 579,
+    "total_terrain_acres": 3741,
+    "groomed_trails": 27,
+    "night_trails_open": 3,
+    "notice": "First Tracks and Uphill Access will begin Friday, December 18.",
+    "report_text": "Our Mid mountain base is 21 inches, the temperature is 14 degrees, the winds are 5 miles per hour from the south/southeast, with mostly cloudy skies. The Summit base is 36 inches, the temperature is 8 degrees, the winds 7 miles per hour from the southwest. The base temperature is 4 degrees. We will be skiing and riding on 14 lifts, 43 runs, and 579 acres on packed powder and machine made snow. The biggest highlight of the newly opened terrain is Heavenly Daze! It is no longer necessary to download the Steamboat Gondola or Wild Blue at the end of your day, but that is certainly still an option for those who need it.",
+    "weather": {
+      "base": {
+        "observed_at": "2026-12-18T10:59:23-07:00",
+        "temp_f": 15,
+        "wind_chill_f": 15,
+        "wind_mph": 0,
+        "gust_mph": null,
+        "wind_dir": "N",
+        "skies": "Cloudy",
+        "high_f": 22,
+        "low_f": 21
+      },
+      "mid_mountain": {
+        "observed_at": "2026-12-18T10:59:23-07:00",
+        "temp_f": 22,
+        "wind_chill_f": 20,
+        "wind_mph": 2,
+        "gust_mph": null,
+        "wind_dir": "W",
+        "skies": "Cloudy",
+        "high_f": 22,
+        "low_f": 21
+      },
+      "summit": {
+        "observed_at": "2026-12-18T10:59:23-07:00",
+        "temp_f": 11,
+        "wind_chill_f": 11,
+        "wind_mph": null,
+        "gust_mph": null,
+        "wind_dir": null,
+        "skies": "Cloudy",
+        "high_f": 22,
+        "low_f": 21
+      }
+    },
+    "lifts": [
+      {
+        "name": "Steamboat Gondola",
+        "status": "open",
+        "type": "Gondola",
+        "hours": "8:30 AM\u20134:00 PM"
+      },
+      {
+        "name": "Wild Blue Gondola Lower",
+        "status": "open",
+        "type": "Gondola",
+        "hours": "9:00 AM\u20133:00 PM"
+      },
+      {
+        "name": "Wild Blue Gondola Upper",
+        "status": "open",
+        "type": "Gondola",
+        "hours": "9:00 AM\u20133:00 PM"
+      },
+      {
+        "name": "Bar-UE",
+        "status": "closed",
+        "type": "Double",
+        "hours": "9:00 AM\u20133:00 PM"
+      },
+      {
+        "name": "Bashor",
+        "status": "closed",
+        "type": "Double",
+        "hours": "9:00 AM\u20133:45 PM"
+      },
+      {
+        "name": "Burgess Creek",
+        "status": "closed",
+        "type": "Triple Chair",
+        "hours": "8:45 AM\u20133:15 PM"
+      },
+      {
+        "name": "Christie Peak Express",
+        "status": "open",
+        "type": "High-Speed 6 Chair",
+        "hours": "8:30 AM\u20134:00 PM"
+      },
+      {
+        "name": "Elkhead Express",
+        "status": "open",
+        "type": "High-Speed Quad",
+        "hours": "9:00 AM\u20133:15 PM"
+      },
+      {
+        "name": "Four Points",
+        "status": "closed",
+        "type": "Triple Chair",
+        "hours": "8:45 AM\u20133:15 PM"
+      },
+      {
+        "name": "Greenhorn Ranch Express",
+        "status": "open",
+        "type": "High-Speed Quad",
+        "hours": "8:45 AM\u20133:45 PM"
+      },
+      {
+        "name": "Mahogany Ridge Express",
+        "status": "closed",
+        "type": "High-Speed Quad",
+        "hours": "9:00 AM\u20133:00 PM"
+      },
+      {
+        "name": "Morningside",
+        "status": "closed",
+        "type": "Triple Chair",
+        "hours": "9:00 AM\u20133:00 PM"
+      },
+      {
+        "name": "Pony Express",
+        "status": "closed",
+        "type": "High-Speed Quad",
+        "hours": "8:45 AM\u20133:15 PM"
+      },
+      {
+        "name": "South Peak",
+        "status": "open",
+        "type": "Triple Chair",
+        "hours": "9:00 AM\u20133:15 PM"
+      },
+      {
+        "name": "Storm Peak Express",
+        "status": "closed",
+        "type": "High-Speed Quad",
+        "hours": "8:45 AM\u20133:15 PM"
+      },
+      {
+        "name": "Sundown Express",
+        "status": "open",
+        "type": "High-Speed Quad",
+        "hours": "9:00 AM\u20133:15 PM"
+      },
+      {
+        "name": "Sunshine Express",
+        "status": "open",
+        "type": "High-Speed Quad",
+        "hours": "9:00 AM\u20133:15 PM"
+      },
+      {
+        "name": "Thunderhead Express",
+        "status": "closed",
+        "type": "High-Speed Quad",
+        "hours": "8:35 AM\u20134:00 PM"
+      },
+      {
+        "name": "Bonanza",
+        "status": "open",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:45 PM"
+      },
+      {
+        "name": "Buckaroo Carpet",
+        "status": "closed",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:30 PM"
+      },
+      {
+        "name": "Easy Rider",
+        "status": "open",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:45 PM"
+      },
+      {
+        "name": "Two Whoops 1",
+        "status": "open",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:45 PM"
+      },
+      {
+        "name": "Two Whoops 2",
+        "status": "open",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:45 PM"
+      },
+      {
+        "name": "Wrangler",
+        "status": "open",
+        "type": "Magic Carpet",
+        "hours": "9:00 AM\u20133:45 PM"
+      }
+    ],
+    "trails_by_level": {
+      "black": {
+        "open": 5,
+        "total": 73
+      },
+      "green": {
+        "open": 15,
+        "total": 24
+      },
+      "blue": {
+        "open": 22,
+        "total": 61
+      },
+      "blue_black": {
+        "open": 1,
+        "total": 11
+      },
+      "double_black": {
+        "open": 0,
+        "total": 15
+      },
+      "park": {
+        "open": 1,
+        "total": 3
+      }
+    },
+    "groomed_runs": [
+      "Arc",
+      "Barrows' Bend",
+      "Boulevard",
+      "Broadway",
+      "Heavenly Daze",
+      "High Noon",
+      "Jess' Cut-Off",
+      "Lil' Rodeo Park",
+      "Lower High Noon",
+      "Rendezvous Way",
+      "Right-O-Way",
+      "Rough Rider",
+      "Rowel",
+      "Short Cut",
+      "Sitz",
+      "Sitzback",
+      "Skidaddle",
+      "South Peak Flats",
+      "Spike",
+      "Spur Run",
+      "Stampede",
+      "Sundial",
+      "Tomahawk",
+      "Tomahawk Face",
+      "Tower",
+      "Vogue",
+      "Yoo Hoo"
+    ]
   },
   "snotel": [
     {
@@ -66,34 +315,7 @@
       "air_temp_f": 5.9
     }
   ],
-  "webcam_stakes": [
-    {
-      "source": "resort",
-      "frame_time": null,
-      "reading_in": null,
-      "confidence": null,
-      "status": "skipped",
-      "note": "Camera reading is not automated yet.",
-      "cam": "mid_mountain",
-      "cam_name": "Mid Mountain Snow Cam (Thunderhead)",
-      "elevation_ft": 9080,
-      "cleared_daily_at": "05:00",
-      "window": "24 hr to 5:00 a.m. clearing (official stake)"
-    },
-    {
-      "source": "resort",
-      "frame_time": null,
-      "reading_in": null,
-      "confidence": null,
-      "status": "skipped",
-      "note": "Camera reading is not automated yet.",
-      "cam": "summit",
-      "cam_name": "Champagne Powder Snow Cam (Sunshine Peak)",
-      "elevation_ft": 10384,
-      "cleared_daily_at": "16:00",
-      "window": "Overnight, since 4:00 p.m. clearing (unofficial)"
-    }
-  ],
+  "webcam_stakes": [],
   "cross_check": {
     "flags": []
   },
