@@ -118,7 +118,7 @@ def lift_status(l):
 
 
 def lifts_trails(areas):
-    lifts, levels, groomed = [], {}, []
+    lifts, levels, groomed, groomed_lv = [], {}, [], {}
     day = datetime.now(TZ).strftime("%A")
     for a in areas:
         name = (a.get("Name") or "").lower()
@@ -138,7 +138,9 @@ def lifts_trails(areas):
             c["open"] += is_open
             if is_open and t.get("Grooming") == "Yes":
                 groomed.append((t.get("Name") or "").strip())
-    return {"lifts": lifts or None, "trails_by_level": levels or None, "groomed_runs": sorted(groomed) or None}
+                groomed_lv.setdefault(lvl, []).append(groomed[-1])
+    return {"lifts": lifts or None, "trails_by_level": levels or None, "groomed_runs": sorted(groomed) or None,
+            "groomed_by_level": {k: sorted(v) for k, v in groomed_lv.items()} or None}
 
 def parse_resort(feed):
     snow = feed.get("SnowReport") or {}

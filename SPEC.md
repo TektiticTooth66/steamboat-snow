@@ -210,6 +210,7 @@ Rules:
 - `lifts_checked_at` (added 2026-12-19): ISO time of the latest lift check. During lift hours the workflow runs `update_data.py --lifts-only` every 15 minutes (8:05 a.m. to 3:50 p.m. MST), which refreshes only `lifts`, `lifts_open/total`, `trails_*`, `groomed_runs` and `weather`; snow numbers, SNOTEL, summary and history.json stay as the daily run wrote them. The page shows lift changes today and, only when summit or mid-mountain gusts reach 35 mph in lift hours, an hourly wind-hold risk strip from Open-Meteo (modeled).
 - `trails_by_level`: `{green|blue|blue_black|black|double_black|park: {open, total}}`
 - `groomed_runs`: names of open runs groomed today
+- `groomed_by_level` (added 2026-12-19): the same runs split by difficulty, `{green|blue|blue_black|black|double_black|park|other: [names]}`. The feed has no lift or area for a run, so the page groups groomers by difficulty only.
 - Any section may carry `"stale": true` (kept from the last good run); `source_status` lists `ok|stale|failed` per source.
 
 ### 6.3 `history.json` (season history, written by the same job)

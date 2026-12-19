@@ -999,10 +999,21 @@ function renderLifts(ctx) {
   const groomed = r.groomed_runs || [];
   $("runs").innerHTML = `<div class="big-count">${frac(r.trails_open, r.trails_total)}<span>runs open${isNum(r.open_terrain_acres) ? `, ${fmtNum(r.open_terrain_acres)} of ${fmtNum(r.total_terrain_acres)} acres` : ""}</span></div>
     ${levels}
-    ${groomed.length ? `<details class="groomed"><summary>${groomed.length} groomed runs open today</summary><p>${groomed.map(esc).join(", ")}</p></details>` : ""}
+    ${groomedBlock(groomed, r.groomed_by_level)}
     ${isNum(r.night_trails_open) && r.night_trails_open > 0 ? `<p class="note">Night skiing: ${r.night_trails_open} runs lit tonight.</p>` : ""}`;
   const checked = r.lifts_checked_at && Date.now() - new Date(r.lifts_checked_at) < 3 * 3600e3 ? `, lifts checked ${esc(fmtClock(r.lifts_checked_at))}` : "";
   $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${checked}${r.stale ? " (old, feed was down)" : ""}`;
+}
+
+// Groomers by difficulty (the feed doesn't say which lift a run is off).
+function groomedBlock(all, byLv) {
+  if (!all.length) return "";
+  const groups = byLv ? [...LEVELS, ["other", "Other", ""]].filter(([k]) => byLv[k] && byLv[k].length) : [];
+  if (!groups.length) return `<details class="groomed"><summary>${all.length} runs groomed today</summary><p>${all.map(esc).join(", ")}</p></details>`;
+  return `<details class="groomed groomed-lv"><summary>${all.length} runs groomed today
+      <span class="g-counts">${groups.map(([k, name, svg]) => `<span title="${esc(name)}">${svg ? levelSign(svg) : ""}${byLv[k].length}</span>`).join("")}</span></summary>
+    ${groups.map(([k, name, svg]) => `<div class="g-lv"><h4>${svg ? levelSign(svg) : ""}${esc(name)}</h4><p>${byLv[k].map(esc).join(", ")}</p></div>`).join("")}
+  </details>`;
 }
 
 function fmtClock(iso) {
@@ -1274,6 +1285,7 @@ function renderStorm(ctx) {
       : `It ranges from ${fmtFt(summit.freezeMin48)} to ${fmtFt(summit.freezeMax48)} over the next 48 hours.`;
     lines.push(`<p class="wx-line">${F}Freezing level is <b>${fmtFt(summit.freezeNowFt)}</b> now. ${fz}</p>`);
   }
+  if (summit) lines.push(feelsStrip(summit));
   const g = ctx.nwsGrid48;
   lines.push(`<p class="wx-line">${F}Town snow in the next 48 hours: <b>${town ? fmtIn(town.next48) : "–"}</b> from Open-Meteo, <b>${isNum(g) ? fmtIn(g) : "–"}</b> from the National Weather Service.</p>`);
   $("storm").innerHTML = lines.join("");
@@ -1966,6 +1978,29 @@ function ladderSvg(ctx) {
 // Wind-exposed upper-mountain lifts (our list), used for wind-hold hints.
 // ---------------------------------------------------------------------------
 const EXPOSED_LIFTS = ["Storm Peak", "Sunshine", "Morningside", "Pony Express", "Four Points", "Gondola"];
+// Summit feels-like temperature through lift hours; today, or tomorrow once lifts close.
+function feelsStrip(om) {
+  const now = om.current.time, h = om.hourly;
+  let day = now.slice(0, 10);
+  if (+now.slice(11, 13) >= 15) day = om.daily.time[om.todayIndex + 1] || day;
+  const hours = [8, 9, 10, 11, 12, 13, 14, 15];
+  const v = hours.map((hr) => { const i = h.time.indexOf(`${day}T${String(hr).padStart(2, "0")}:00`); return i >= 0 ? h.apparent_temperature[i] : null; });
+  if (!v.some(isNum)) return "";
+  const min = Math.min(...v.filter(isNum)), k = v.indexOf(min);
+  const hl = (hr) => (hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`);
+  // Colder = deeper blue: 30°F+ lightest, -10°F or below darkest.
+  const step = (t) => !isNum(t) ? "na" : t <= -10 ? 4 : t <= 0 ? 3 : t <= 10 ? 2 : t <= 20 ? 1 : 0;
+  const when = day === now.slice(0, 10) ? "today" : "tomorrow";
+  return `<div class="feels" role="group" aria-label="Summit feels-like temperature by hour, ${when}. Coldest ${hl(hours[k])}, ${Math.round(min)} degrees.">
+    <p class="wr-title">Summit feels-like, ${when} <span class="feels-min">Coldest ${hl(hours[k])}, ${fmtF(min)}</span></p>
+    <div class="wr-grid feels-grid" style="--n:${hours.length}">
+      ${hours.map((hr) => `<span class="wr-h">${hl(hr)}</span>`).join("")}
+      ${v.map((t, j) => `<span class="wr-c fl-${step(t)}${j === k ? " fl-min" : ""}">${isNum(t) ? `${Math.round(t)}°` : ""}</span>`).join("")}
+    </div>
+    <p class="meta">${F} Open-Meteo, temperature with wind chill, summit</p>
+  </div>`;
+}
+
 function exposedLifts(r) {
   const names = (r && r.lifts || []).map((l) => l.name);
   return names.filter((n) => EXPOSED_LIFTS.some((k) => n.toLowerCase().includes(k.toLowerCase())));

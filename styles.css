@@ -1068,3 +1068,23 @@ html[data-theme="dark"] .pm-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="d
 .wr-likely { background: var(--amber); color: #1d1300; font-weight: 600; }
 .wr-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 2px; font-size: .8rem; color: var(--muted); }
 .wr-key .wr-c { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+
+/* Groomers by difficulty; summit feels-like strip (2026-12-19) */
+.groomed-lv summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.g-counts { display: inline-flex; gap: 10px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.g-counts span { display: inline-flex; align-items: center; gap: 4px; }
+.g-counts .sign, .g-lv .sign { width: 14px; height: 14px; }
+.g-lv { margin-top: 10px; }
+.g-lv h4 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .9rem; font-weight: 600; }
+.g-lv p { margin: 2px 0 0 20px; }
+.feels { margin: 14px 0 6px; }
+.feels .wr-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.feels-min { font-weight: 500; color: var(--muted); }
+.feels-grid { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.fl-0 { background: color-mix(in srgb, var(--blue-solid) 8%, transparent); color: var(--text); }
+.fl-1 { background: color-mix(in srgb, var(--blue-solid) 20%, transparent); color: var(--text); }
+.fl-2 { background: color-mix(in srgb, var(--blue-solid) 38%, transparent); color: var(--text); }
+.fl-3 { background: color-mix(in srgb, var(--blue-solid) 62%, transparent); color: #fff; }
+.fl-4 { background: var(--blue-solid); color: #fff; }
+.fl-min { outline: 2px solid var(--text); outline-offset: -2px; font-weight: 700; }
+.feels .meta { margin-top: 6px; }
