@@ -1021,7 +1021,7 @@ function zoneNow(z, ctx) {
 
 function renderLadder(ctx) {
   const d = ctx.daily.data;
-  const zones = CONFIG.zones.slice().sort((a, b) => b.elevFt - a.elevFt);
+  const zones = CONFIG.zones.filter((z) => z.id !== "rabbit_ears").sort((a, b) => b.elevFt - a.elevFt);
   const max72 = Math.max(1, ...zones.map((z) => (ctx.om[z.id] ? ctx.om[z.id].next72 : 0)));
   const rows = zones.map((z) => {
     const om = ctx.om[z.id];
@@ -1823,7 +1823,7 @@ function zoneVals(z, ctx) {
 // Phones: a ladder, highest first. A rail runs down the left with a pin per place; each row has
 // the place, its elevation, temperature and wind, then 24-hour snow, depth and the next 72 hours.
 function ladderPhone(ctx) {
-  const zones = CONFIG.zones.slice().sort((a, b) => b.elevFt - a.elevFt);
+  const zones = CONFIG.zones.filter((z) => z.id !== "rabbit_ears").sort((a, b) => b.elevFt - a.elevFt);
   const rows = zones.map((z) => {
     const v = zoneVals(z, ctx);
     const measured = !!(z.resortKey || z.snotelZone);
@@ -1853,8 +1853,8 @@ function ladderPhoneMtn(ctx) {
   const back = [[430, 8200], [520, 8700], [600, 9050], [680, 9390], [730, 9250], [760, 9050]];
   const toPts = (a) => a.map(([x, e]) => [sx(x), Y(e)]);
   const area = (a) => `${smoothPath(toPts(a))} L${W},${H} L0,${H} Z`;
-  const slots = { town: { x: 40, lx: 4, a: "start" }, base: { x: 205, lx: 0, a: "middle" }, mid_mountain: { x: 350, lx: 0, a: "middle" }, summit: { x: 490, lx: 0, a: "middle" }, rabbit_ears: { x: 680, lx: 0, a: "middle" } };
-  const short = { town: "Town", base: "Base", mid_mountain: "Mid", summit: "Summit", rabbit_ears: "Rabbit Ears" };
+  const slots = { town: { x: 40, lx: 4, a: "start" }, base: { x: 205, lx: 0, a: "middle" }, mid_mountain: { x: 350, lx: 0, a: "middle" }, summit: { x: 490, lx: 0, a: "middle" } };
+  const short = { town: "Town", base: "Base", mid_mountain: "Mid", summit: "Summit" };
   const pins = CONFIG.zones.filter((z) => slots[z.id]).map((z) => {
     const sl = slots[z.id], x = sx(sl.x), y = Y(z.elevFt);
     const v = zoneVals(z, ctx);
@@ -1866,9 +1866,8 @@ function ladderPhoneMtn(ctx) {
       <text class="pm-temp" x="${(x + sl.lx).toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${sl.a}">${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</text>
     </g>`;
   }).join("");
-  return `<svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the mountain with town, base, mid-mountain, summit and Rabbit Ears Pass pinned at their elevations.">
+  return `<svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the mountain with town, base, mid-mountain and summit pinned at their elevations.">
     <defs><linearGradient id="pm-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ls1"/><stop offset=".55" class="ls2"/><stop offset="1" class="ls3"/></linearGradient></defs>
-    <path class="lad-back pm-back" d="${area(back)}"/>
     <path class="lad-front pm-front" d="${area(front)}" fill="url(#pm-snow)"/>
     ${pins}
   </svg>`;
@@ -1881,7 +1880,7 @@ function ladderSvg(ctx) {
   const back = [[430, 8200], [520, 8700], [600, 9050], [680, 9390], [730, 9250], [760, 9050]];
   const toPts = (a) => a.map(([x, e]) => [x, Y(e)]);
   const area = (a) => `${smoothPath(toPts(a))} L${W},${H} L0,${H} Z`;
-  const slots = { town: { x: 40, cx: 70 }, base: { x: 205, cx: 205 }, mid_mountain: { x: 350, cx: 350 }, summit: { x: 490, cx: 490 }, rabbit_ears: { x: 680, cx: 680 } };
+  const slots = { town: { x: 40, cx: 70 }, base: { x: 205, cx: 205 }, mid_mountain: { x: 350, cx: 350 }, summit: { x: 490, cx: 490 } };
   const cards = CONFIG.zones.filter((z) => slots[z.id]).map((z) => {
     const v = zoneVals(z, ctx), sl = slots[z.id], py = Y(z.elevFt), cy = py - 98, cx = Math.min(W - 66, Math.max(66, sl.cx));
     const pastTxt = isNum(v.past) ? (z.snotelZone ? `${v.past > 0 ? "+" : ""}${roundIn(v.past, 0)}"` : `${roundIn(v.past, 0)}"`) : "–";
@@ -1898,9 +1897,7 @@ function ladderSvg(ctx) {
   }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="lad-svg" role="img" aria-label="Conditions at each elevation, pinned on a side view of the mountain. The table view has the same numbers with sources.">
     <defs><linearGradient id="lad-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ls1"/><stop offset=".55" class="ls2"/><stop offset="1" class="ls3"/></linearGradient></defs>
-    <path class="lad-back" d="${area(back)}"/>
     <path class="lad-front" d="${area(front)}" fill="url(#lad-snow)"/>
-    <text class="lad-tag" x="700" y="${Y(9390) + 34}" text-anchor="middle">Rabbit Ears Pass</text>
     <text class="lad-tag" x="548" y="${Y(10568) + 46}" text-anchor="middle">Mount Werner</text>
     ${cards}
   </svg>`;
