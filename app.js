@@ -731,7 +731,7 @@ function renderSnowpack(ctx) {
     const svg = fig.querySelector("svg");
     if (!svg) return;
     const stake = e.target.closest("[data-stake]");
-    if (stake) { const z = $("stake-zoom"); z.querySelectorAll(".zoom-card").forEach((c, i) => c.classList.toggle("pick", MTN.stakes[i].key === stake.dataset.stake)); z.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
+    if (stake) { const pm = $("pack-more"); if (pm) pm.open = true; const z = $("stake-zoom"); z.querySelectorAll(".zoom-card").forEach((c, i) => c.classList.toggle("pick", MTN.stakes[i].key === stake.dataset.stake)); z.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); }
     const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     const loc = p.matrixTransform(svg.getScreenCTM().inverse());
     const x = Math.max(0, Math.min(MTN.w, loc.x)), elev = ridgeAt(MTN.ridge, x);
@@ -1931,6 +1931,7 @@ function heroScene(ctx) {
 function renderHero(ctx) {
   const box = $("hero-scene");
   if (box) box.innerHTML = heroScene(ctx);
+  else { const hero = document.querySelector(".hero"); if (hero) hero.dataset.sky = skyPhase(ctx); }
 }
 
 // ---------------------------------------------------------------------------

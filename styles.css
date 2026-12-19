@@ -850,11 +850,6 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 .cam h4 span { color: var(--muted); font-size: .85rem; }
 .nws-period h4 { font-size: 1rem; text-transform: uppercase; color: var(--strong); }
 
-/* Phone: header scene below the text, clouds clear of the buttons */
-@media (max-width: 700px) {
-  .hero { padding-bottom: 100px; }
-  .hero-scene-box { height: 92px; }
-}
 
 /* Jump bar sits on the snow, light like the page */
 .jump { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
@@ -881,5 +876,34 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 }
 
 .nws-wrap:not([open]) > summary { border-bottom: 0; padding-bottom: 0; }
-/* Desktop: scene starts below the header text so clouds never sit behind it */
-@media (min-width: 701px) { .hero { padding-bottom: clamp(170px, 15vw, 250px); } }
+
+/* ===========================================================================
+   Snowpack mountain in the header (replaces the decorative ridge)
+   =========================================================================== */
+.hero { padding-bottom: 0; }
+.hero-inner { display: grid; gap: 4px 36px; }
+.hero-mtn { margin: 10px -16px 0; position: relative; }
+.hero-mtn .mtn-box { aspect-ratio: 2 / 1; }
+.hero-mtn .mtn-svg { border-radius: 0; }
+.hero-mtn .mtn-svg > rect[fill="url(#sky)"] { opacity: 0; }
+.hero-mtn .lift-key { display: none; }
+.hero-snowline { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 22px; display: block; z-index: 2; pointer-events: none; }
+@media (min-width: 600px) { .hero-mtn .mtn-box { aspect-ratio: 640 / 300; } }
+@media (min-width: 860px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: end; }
+  .hero-text { align-self: start; padding-bottom: 40px; }
+  .hero-mtn { margin: 44px 0 0; }
+}
+.mtn-under { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding-top: 6px; }
+.mtn-under .mtn-time { flex: 1 1 260px; margin: 0; }
+.mtn-under .mtn-note { margin: 0; font-size: .85rem; color: var(--muted); }
+@media (min-width: 860px) { .mtn-under { justify-content: flex-end; } .mtn-under .mtn-time { flex: 0 1 600px; } }
+/* Snowpack section keeps the numbers only */
+.pack { display: block; }
+@media (min-width: 700px) { .pack-stats { grid-template-columns: repeat(2, 1fr); column-gap: 28px; } }
+@media (min-width: 860px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
+  .hero h1 .h1-day { font-size: clamp(3.6rem, 5.6vw, 5rem); }
+  .hero-mtn .mtn-box { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); }
+  .mtn-under .mtn-time { flex-basis: 560px; }
+}

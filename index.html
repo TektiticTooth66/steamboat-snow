@@ -28,19 +28,22 @@
   <div id="ptr" class="ptr" aria-hidden="true">❄</div>
   <header class="hero" data-sky="night">
     <div class="wrap hero-inner">
+      <div class="hero-text">
       <h1><span class="h1-site">Steamboat Snow Report</span><span class="h1-day" id="day-word"></span></h1>
       <p class="verdict" id="verdict" hidden></p>
       <details class="meter" id="meter" hidden></details>
       <p class="countdown" id="countdown" hidden></p>
       <p class="updated" id="updated">Loading…</p>
       <div class="hero-btns"><button type="button" class="hero-btn" id="refresh-btn" aria-label="Refresh the data">↻ Refresh</button><button type="button" class="hero-btn" id="theme-btn">Theme: Auto</button></div>
+      </div>
+      <div class="mountain hero-mtn">
+        <div class="mtn-box"><div id="mountain"></div><div id="mtn-info" class="mtn-info" hidden></div></div>
+        <div id="lift-key" class="lift-key" hidden></div>
+      </div>
     </div>
-    <div id="hero-scene" class="hero-scene-box">
-      <svg class="hero-scene" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path class="ridge-front" d="M0,240 L0,222 C160,212 300,200 430,208 C560,216 640,204 760,206 C880,208 980,220 1200,214 L1200,240 Z"/>
-      </svg>
-    </div>
+    <svg class="hero-snowline" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ridge-front" d="M0,40 L0,26 C260,10 520,4 760,12 C920,17 1060,24 1200,20 L1200,40 Z"/></svg>
   </header>
+  <div class="wrap mtn-under"><div id="mtn-time" class="mtn-time" hidden></div><p id="mountain-note" class="mtn-note"></p></div>
 
   <div id="sample-banner" class="sample-banner" hidden>
     Preview with <strong>sample</strong> resort and SNOTEL data. These daily numbers are made up for layout testing.
@@ -112,12 +115,6 @@
       <section class="panel" aria-labelledby="pack-h">
         <div class="panel-head"><h3 id="pack-h" data-ic="mountain">Snowpack</h3></div>
         <div class="pack">
-          <figure class="mountain">
-            <div class="mtn-box"><div id="mountain"></div><div id="mtn-info" class="mtn-info" hidden></div></div>
-            <div id="mtn-time" class="mtn-time" hidden></div>
-            <div id="lift-key" class="lift-key"></div>
-            <figcaption id="mountain-note" class="note"></figcaption>
-            </figure>
           <div id="pack-stats" class="pack-stats"></div>
         </div>
         <details class="pack-more" id="pack-more"><summary>Stake close-ups and storm layers</summary><div id="stake-zoom" class="stake-zoom"></div><div id="layers" class="layers"></div></details>
