@@ -417,11 +417,8 @@ function renderNow(ctx) {
   const t = (label, value, sub, src) => `<div class="now-tile"><div class="nt-k">${label}</div><div class="nt-v">${value}</div><div class="nt-s">${sub || "&nbsp;"}</div><div class="nt-src">${src}</div></div>`;
   const tiles = [];
   if (r) {
-    const run = (r.lifts || []).filter((l) => l.status !== "closed").length;
     tiles.push(t("New snow 24 hr · summit", inch(r.summit.new_24h_in), `Mid-mountain ${fmtIn(r.mid_mountain.new_24h_in, 0)}`, `${M} Resort stake${old}`));
     tiles.push(t("Base depth · summit", inch(r.summit.base_depth_in), `Mid-mountain ${fmtIn(r.mid_mountain.base_depth_in, 0)}`, `${M} Resort report${old}`));
-    tiles.push(t("Lifts", frac(r.lifts_open, r.lifts_total), r.lifts ? `${run} running or scheduled today` : "", `${M} Resort report${old}`));
-    tiles.push(t("Runs open", frac(r.trails_open, r.trails_total), [isNum(r.open_terrain_acres) ? `${fmtNum(r.open_terrain_acres)} acres` : "", isNum(r.groomed_trails) ? `${r.groomed_trails} groomed` : ""].filter(Boolean).join(" · "), `${M} Resort report${old}`));
   } else {
     tiles.push(`<div class="now-tile wide"><div class="nt-k">Resort report</div><div class="nt-s">${esc(ctx.daily.status || "Not available right now.")}</div></div>`);
   }
@@ -436,7 +433,7 @@ function renderNow(ctx) {
     tiles.push(t("Summit now", `${fmtF(c.temperature_2m)}<small>F</small>`, `${esc(wmo(c.weather_code)[0])} · wind ${Math.round(c.wind_speed_10m)} mph`, `${F} Forecast model`));
   }
   if (r && r.conditions) {
-    tiles.push(t("Surface", `<span class="nt-text">${esc(r.conditions)}</span>`, isNum(r.storm_total_in) ? `Storm total ${fmtIn(r.storm_total_in, 0)}` : "", `${M} Resort report${old}`));
+    tiles.push(t("Surface", `<span class="nt-text">${esc(r.conditions)}</span>`, isNum(r.groomed_trails) ? `${r.groomed_trails} runs groomed` : "", `${M} Resort report${old}`));
   }
   $("now").innerHTML = tiles.join("");
 }
@@ -724,8 +721,8 @@ function renderSnowpack(ctx) {
   };
   key();
   const note = () => (current === today
-    ? (r ? `Profile from elevation data; lift lines are approximate. Snow depth is exaggerated so you can see it, drawn from the resort's ${fmtTime(r.reported_at)} report; the two stakes are the measured points.${wind && isNum(wind.gust) ? ` Flag and streaks: summit wind ${Math.round(wind.speed)} mph from the ${compass(wind.dir)}, gusting ${Math.round(wind.gust)} (model).` : ""}${today.quality ? ` Fresh snow drawn ${today.quality >= 15 ? "fluffy (light, dry)" : today.quality < 10 ? "dense (heavy)" : "average"} from the measured ${Math.round(today.quality)}:1 snow-to-water ratio.` : ""} Tap the slope or a stake for details.${r.stale ? " This report is old because the resort feed was down." : ""}` : (ctx.daily.status || "No resort report yet, so no snow is drawn."))
-    : `${current.est ? "Estimated from Tower SNOTEL's depth that day, scaled to today's resort bases." : "From the resort's report that day."} Drag back to today to see lifts and weather.`);
+    ? (r ? `Tap the slope or a stake for details.${r.stale ? " Resort report is old: the feed was down." : ""}` : (ctx.daily.status || "No resort report yet."))
+    : `${current.est ? "Estimated from Tower SNOTEL." : "Resort report that day."}`);
   $("mountain-note").textContent = note();
 
   // Tap: info at a point, or the stake close-up.
@@ -749,6 +746,11 @@ function renderSnowpack(ctx) {
   // Stake close-ups
   const zoom = (rr, past) => { $("stake-zoom").innerHTML = MTN.stakes.slice().reverse().map((st) => stakeZoom(rr && rr[st.key], `${st.label} stake · ${fmtNum(st.elev)} ft`, past)).join(""); };
   zoom(r, false);
+  const pm = $("pack-more");
+  if (pm && !pm.dataset.touched) {
+    pm.open = !!(r && ((isNum(r.summit.new_24h_in) && r.summit.new_24h_in >= 1) || (isNum(r.mid_mountain.new_24h_in) && r.mid_mountain.new_24h_in >= 1)));
+    pm.addEventListener("toggle", () => { pm.dataset.touched = "1"; }, { once: true });
+  }
 
   // Time slider
   const tl = snowpackTimeline(ctx);
@@ -790,7 +792,7 @@ function renderSnowpack(ctx) {
   const rows = [];
   if (r) {
     rows.push([`Season total`, inch(r.summit.season_total_in), `${M} Resort, since opening`]);
-    if (isNum(r.storm_total_in)) rows.push([`Storm total`, inch(r.storm_total_in), `${M} Resort, current storm`]);
+    if (isNum(r.storm_total_in) && r.storm_total_in > 0) rows.push([`Storm total`, inch(r.storm_total_in), `${M} Resort, current storm`]);
     if (isNum(r.summit.new_7d_in)) rows.push([`Last 7 days`, inch(r.summit.new_7d_in), `${M} Resort, summit`]);
     if (isNum(r.summit.new_48h_in)) rows.push([`Last 48 hours`, inch(r.summit.new_48h_in), `${M} Resort, summit`]);
   }
@@ -886,7 +888,6 @@ function renderSeason(ctx) {
   const dots = resort.map((x) => `<circle class="rdot" cx="${X(day(x.date)).toFixed(1)}" cy="${Y(x.summit_base_in).toFixed(1)}" r="3.2"><title>${esc(x.date)}: resort summit base ${x.summit_base_in}"</title></circle>`).join("");
   $("season").innerHTML = `${ghostNote}<svg viewBox="0 0 ${W} ${H}" class="season-svg" role="img" aria-label="Snow depth this season at three SNOTEL stations and the resort summit.">
       <defs>${grads}</defs><g class="grid">${grid.join("")}${months.join("")}</g>${ghostS}${paths}${dots}${skierS}</svg>
-    <p class="note chart-note">Lines are lightly smoothed to take out day-to-day sensor jitter; the latest point is as measured.</p>
     <div class="chart-legend">${series.map((s) => `<span><i class="sw ${s.cls}"></i>${esc(s.label)}</span>`).join("")}
       ${ghost.length > 1 ? `<span><i class="sw ghost-sw"></i>Tower last season, same dates</span>` : ""}
       ${resort.length ? `<span><i class="sw rdot-sw"></i>Resort summit base (from ${esc(resort[0].date)})</span>` : ""}</div>
@@ -922,10 +923,10 @@ function snowCalendar(h) {
   const vals = dates.map((k) => ({ k, ...byDate[k] }));
   const big = vals.reduce((a, b) => (b.v > a.v ? b : a), vals[0]);
   const six = vals.filter((x) => x.v >= 6).length;
-  return `<h3 class="sub-h">Snow by day</h3>
+  return `<h4 class="sub-h">Snow by day</h4>
     <p class="cal-sum"><b>${six}</b> days with 6" or more · biggest day <b>${roundIn(big.v, 0)}"</b> on ${esc(new Date(`${big.k}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</p>
     <div class="cal">${months.join("")}</div>
-    <div class="chart-legend cal-legend"><span><i class="cal-key b1"></i>&lt;1"</span><span><i class="cal-key b2"></i>1–3"</span><span><i class="cal-key b3"></i>3–6"</span><span><i class="cal-key b4"></i>6–10"</span><span><i class="cal-key b5"></i>10"+</span><span><i class="cal-key b3 src-s"></i>Tower SNOTEL depth gain (before the resort log started)</span></div>`;
+    <div class="chart-legend cal-legend"><span><i class="cal-key b1"></i>&lt;1"</span><span><i class="cal-key b2"></i>1–3"</span><span><i class="cal-key b3"></i>3–6"</span><span><i class="cal-key b4"></i>6–10"</span><span><i class="cal-key b5"></i>10"+</span><span><i class="cal-key b3 src-s"></i>Tower SNOTEL depth gain (before resort data)</span></div>`;
 }
 
 function sweBars(h) {
@@ -941,9 +942,9 @@ function sweBars(h) {
       <div class="swe-v">${roundIn(v, 1)}" <small>${p !== null ? `${p}% of normal` : ""}</small></div>
     </div>`;
   }).join("");
-  return `<h3 class="sub-h">Water in the snowpack ${tag("measured")}</h3>
+  return `<h4 class="sub-h">Water in the snowpack ${tag("measured")}</h4>
     <div class="swe">${rows}</div>
-    <p class="note">Bar: snow water equivalent today at each SNOTEL station. Tick: the 1991–2020 median for this date.</p>`;
+    <div class="chart-legend"><span><i class="sw swe-sw"></i>Water in the snow today</span><span><i class="sw swe-med-sw"></i>1991–2020 median for today</span></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -951,17 +952,22 @@ function sweBars(h) {
 // ---------------------------------------------------------------------------
 function renderReport(ctx) {
   const d = ctx.daily.data, r = d && d.resort;
-  const s = d && d.summary;
   const parts = [];
   if (r && r.notice) parts.push(`<div class="notice">${icon("flake")}<span>${esc(r.notice)}</span></div>`);
-  if (s && s.text) parts.push(`<p class="lede">${esc(s.text)}</p>`);
   if (r && r.report_text) {
     parts.push(`<blockquote class="resort-words"><p>${esc(r.report_text)}</p>
       <footer>From Steamboat's morning snow report, ${esc(fmtTime(r.reported_at))}. <a href="${CONFIG.links.resortReport}" rel="noopener">Read the full report</a></footer></blockquote>`);
   }
   if (!parts.length) parts.push(`<p class="empty">${esc(ctx.daily.status || "No morning report yet.")}</p>`);
   $("report").innerHTML = parts.join("");
-  $("report-meta").textContent = d ? `Updated ${fmtTime(d.generated_at)}` : "";
+  const q = $("report").querySelector(".resort-words");
+  if (q && r.report_text.length > 260) {
+    q.classList.add("clamped");
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "more-btn"; more.textContent = "Show the rest"; more.setAttribute("aria-expanded", "false");
+    more.onclick = () => { const open = q.classList.toggle("clamped") === false; more.textContent = open ? "Show less" : "Show the rest"; more.setAttribute("aria-expanded", String(open)); };
+    q.querySelector("p").after(more);
+  }
 }
 
 const LIFT_LABEL = { open: "Open", scheduled: "Runs today", hold: "On hold", closed: "Closed" };
@@ -971,9 +977,13 @@ function renderLifts(ctx) {
   const r = ctx.daily.data && ctx.daily.data.resort;
   if (!r) { $("lifts").innerHTML = `<p class="empty">${esc(ctx.daily.status || "Lift status not available.")}</p>`; $("runs").innerHTML = ""; return; }
   const lifts = (r.lifts || []).slice().sort((a, b) => (LIFT_ORDER[a.status] - LIFT_ORDER[b.status]) || a.name.localeCompare(b.name));
+  const chip = (l) => `<li class="st-${l.status}" title="${esc(`${LIFT_LABEL[l.status] || ""}${l.hours && l.status !== "closed" ? `, ${l.hours}` : ""}`)}"><span class="ldot" aria-hidden="true"></span>${esc(l.name)}${l.status === "hold" ? " <em>on hold</em>" : ""}</li>`;
+  const up = lifts.filter((l) => l.status !== "closed"), shut = lifts.filter((l) => l.status === "closed");
+  const hrs = [...new Set(up.map((l) => l.hours).filter(Boolean))];
   $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts open</span></div>
-    ${liftList(lifts.filter((l) => l.status !== "closed"))}
-    ${lifts.some((l) => l.status === "closed") ? `<details class="groomed"><summary>${lifts.filter((l) => l.status === "closed").length} lifts closed</summary>${liftList(lifts.filter((l) => l.status === "closed"))}</details>` : ""}`;
+    ${up.length ? `<ul class="lift-chips">${up.map(chip).join("")}</ul>` : ""}
+    ${hrs.length === 1 ? `<p class="lift-hrs">All open lifts: ${esc(hrs[0])}</p>` : ""}
+    ${shut.length ? `<details class="groomed"><summary>${shut.length} lifts closed</summary><ul class="lift-chips">${shut.map(chip).join("")}</ul></details>` : ""}`;
   const lv = r.trails_by_level || {};
   const levels = LEVELS.filter(([k]) => lv[k]).map(([k, name, svg]) => {
     const { open, total } = lv[k];
@@ -1049,31 +1059,33 @@ function renderLadder(ctx) {
 // 7-day forecast, storm and wind, NWS text, cams
 // ---------------------------------------------------------------------------
 function renderWeek(ctx) {
-  $("week").innerHTML = CONFIG.weekZones.map((id) => {
-    const z = CONFIG.zones.find((x) => x.id === id);
-    const om = ctx.om[id];
-    if (!om) return `<div class="week-zone"><h3>${esc(z.name)}</h3><p class="empty">Forecast unavailable.</p></div>`;
-    const d = om.daily, start = Math.max(0, om.todayIndex);
-    const snows = d.snowfall_sum.slice(start, start + 7);
-    const top = Math.max(4, ...snows.filter(isNum));
-    const bz = ctx.blend && ctx.blend[id];
-    const wtop = bz ? Math.max(2, ...d.time.slice(start, start + 7).map((t) => (bz.daily[t] ? bz.daily[t].p90 : 0))) : 1;
-    const days = d.time.slice(start, start + 7).map((t, k) => {
-      const i = start + k;
-      const name = k === 0 ? "Today" : new Date(`${t}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
-      const [desc, ic] = wmo(d.weather_code[i]);
-      const sn = d.snowfall_sum[i];
-      const bd = ctx.blend && ctx.blend[id] && ctx.blend[id].daily[t];
-      return `<button type="button" class="day" data-zone="${id}" data-i="${i}" aria-expanded="false" aria-controls="detail-${id}" title="${esc(desc)}: tap for details">
+  const id = "summit", baseId = "base";
+  const z = CONFIG.zones.find((x) => x.id === id), zb = CONFIG.zones.find((x) => x.id === baseId);
+  const om = ctx.om[id], ob = ctx.om[baseId];
+  if (!om) { $("week").innerHTML = `<p class="empty">Forecast unavailable right now.</p>`; return; }
+  const d = om.daily, start = Math.max(0, om.todayIndex);
+  const bz = ctx.blend && ctx.blend[id], bb = ctx.blend && ctx.blend[baseId];
+  const top = Math.max(4, ...d.snowfall_sum.slice(start, start + 7).filter(isNum));
+  const wtop = bz ? Math.max(2, ...d.time.slice(start, start + 7).map((t) => (bz.daily[t] ? bz.daily[t].p90 : 0))) : 1;
+  const days = d.time.slice(start, start + 7).map((t, k) => {
+    const i = start + k;
+    const name = k === 0 ? "Today" : new Date(`${t}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
+    const [desc, ic] = wmo(d.weather_code[i]);
+    const sn = d.snowfall_sum[i];
+    const bd = bz && bz.daily[t];
+    const bi = ob ? ob.daily.time.indexOf(t) : -1;
+    const baseSn = bb && bb.daily[t] ? bb.daily[t].p50 : (bi >= 0 ? ob.daily.snowfall_sum[bi] : null);
+    const baseHi = bi >= 0 ? ob.daily.temperature_2m_max[bi] : null;
+    return `<button type="button" class="day" data-zone="${id}" data-i="${i}" aria-expanded="false" aria-controls="detail-${id}" title="${esc(desc)}: tap for hour by hour">
         <span class="dname">${name}</span>
         ${icon(ic, "ic dicon")}
         <span class="dtemps"><b>${fmtF(d.temperature_2m_max[i])}</b> ${fmtF(d.temperature_2m_min[i])}</span>
         ${bd ? dayRange(bd, wtop) : `<span class="dsnow-bar"><i style="height:${isNum(sn) ? Math.min(100, (sn / top) * 100) : 0}%"></i></span>
         <span class="dsnow ${sn > 0.05 ? "" : "zero"}">${sn > 0.05 ? fmtIn(sn) : "0\""}</span>`}
+        <span class="dbase"><span>Base</span> ${isNum(baseSn) ? `${r0(baseSn)}"` : "–"}${isNum(baseHi) ? ` · ${fmtF(baseHi)}` : ""}</span>
       </button>`;
-    }).join("");
-    return `<div class="week-zone"><h3>${esc(z.name)} <span>${fmtNum(z.elevFt)} ft</span></h3><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
-  }).join("") + `<p class="note">${ctx.blend ? "Each day: most likely snow (skier), the likely range (bar, middle 80% of 143 forecast runs) and the chance of an inch or more. " : ""}Tap a day for hour-by-hour detail.</p>`;
+  }).join("");
+  $("week").innerHTML = `<div class="week-zone"><div class="week-k">Summit ${fmtNum(z.elevFt)} ft, base area ${fmtNum(zb ? zb.elevFt : 6900)} ft on the bottom line</div><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
   $("week").onclick = (e) => {
     const b = e.target.closest(".day");
     if (!b) return;
@@ -1169,14 +1181,14 @@ function dayDetail(ctx, zoneId, i) {
   const nws = (ctx.nwsPeriods || []).filter((p) => (p.startTime || "").startsWith(date));
   const nwsHtml = nws.length ? `<div class="dd-nws"><h4>National Weather Service, town</h4>${nws.map((p) => `<p><b>${esc(p.name)}:</b> ${esc(p.detailedForecast)}</p>`).join("")}</div>` : "";
   const bd = ctx.blend && ctx.blend[zoneId] && ctx.blend[zoneId].daily[date];
-  const oddsLine = bd ? `<p class="dd-odds"><b>Our blend:</b> ${bd.p90 < 0.5 ? "little or no snow" : `${r0(bd.p10)} to ${r0(bd.p90)} inches, most likely about ${r0(bd.p50)}`}. Chance of 1"+: ${Math.round(bd.prob(1) * 100)}%, 3"+: ${Math.round(bd.prob(3) * 100)}%, 6"+: ${Math.round(bd.prob(6) * 100)}%. The numbers below are the single best-guess forecast.</p>` : "";
+  const oddsLine = bd ? `<p class="dd-odds"><b>Likely range:</b> ${bd.p90 < 0.5 ? "little or no snow" : `${r0(bd.p10)} to ${r0(bd.p90)} inches, most likely about ${r0(bd.p50)}`}. Chance of 1"+: ${Math.round(bd.prob(1) * 100)}%, 3"+: ${Math.round(bd.prob(3) * 100)}%, 6"+: ${Math.round(bd.prob(6) * 100)}%. The numbers below are the single best-guess forecast.</p>` : "";
   return `<div class="dd-head"><h4>${esc(title)} · ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast model, Open-Meteo</span></div>${oddsLine}
     <div class="dd-stats">${stats}</div>${chart}${table}${nwsHtml}`;
 }
 
 function renderNwsText(periods, err) {
   if (err || !periods) { $("nws-text").innerHTML = `<p class="empty">NWS forecast unavailable right now.</p>`; return; }
-  $("nws-text").innerHTML = periods.slice(0, 4).map((p) => `<div class="nws-period"><h3>${esc(p.name)}</h3><p>${esc(p.detailedForecast)}</p></div>`).join("");
+  $("nws-text").innerHTML = periods.slice(0, 4).map((p) => `<div class="nws-period"><h4>${esc(p.name)}</h4><p>${esc(p.detailedForecast)}</p></div>`).join("");
 }
 
 function freezeNote(om) {
@@ -1198,7 +1210,7 @@ function renderStorm(ctx) {
   const g = ctx.nwsGrid48;
   tiles.push(`<div class="tile">${icon("snow")}<div class="k">Town snow, next 48 hr: two models</div>
     <div class="v two"><span>${town ? fmtIn(town.next48) : "–"}<small>Open-Meteo</small></span><span>${isNum(g) ? fmtIn(g) : "–"}<small>NWS</small></span></div>
-    <div class="d">${isNum(g) ? "When the two disagree, the forecast is less certain." : "NWS snowfall grid unavailable right now."}</div></div>`);
+    <div class="d">${isNum(g) ? "" : "NWS snowfall grid unavailable right now."}</div></div>`);
   $("storm").innerHTML = tiles.join("");
 }
 
@@ -1206,7 +1218,7 @@ function renderCam(daily) {
   const url = CONFIG.links.resortCams;
   $("cam").innerHTML = CONFIG.cams.map((c) => `<div class="cam">
       <iframe class="cam-frame" loading="lazy" title="${esc(c.name)}" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.yt)}?autoplay=1&mute=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <h3><a href="${url}" rel="noopener">${esc(c.name)}</a> <span>${fmtNum(c.elevFt)} ft</span></h3>
+      <h4><a href="${url}" rel="noopener">${esc(c.name)}</a> <span>${fmtNum(c.elevFt)} ft</span></h4>
       <p>${esc(c.note)} <a href="https://www.youtube.com/watch?v=${esc(c.yt)}" rel="noopener">Open on YouTube</a></p>
     </div>`).join("");
 }
@@ -1252,10 +1264,9 @@ function snowQuality(ctx) {
   return { ratio, label, stations: out };
 }
 function qualityHtml(q) {
-  if (!q) return `<p class="note">Snow quality: no station gained 3" or more on snow days in the last 5 days, so there's nothing to measure yet.</p>`;
+  if (!q) return "";
   return `<div class="quality"><div class="q-main"><div class="k">${M}New snow quality</div><div class="v">${Math.round(q.ratio)}:1</div><div class="s">${esc(q.label)}</div></div>
-    <ul>${q.stations.map((x) => `<li><b>${esc(x.name)}</b> ${fmtNum(x.elev)} ft: ${roundIn(x.depth, 0)}" of snow from ${x.water}" of water on ${x.days} snow day${x.days > 1 ? "s" : ""} = ${Math.round(x.ratio)}:1</li>`).join("")}</ul>
-    <p class="note">Inches of new snow per inch of water on the snow days of the last 5, measured at NRCS SNOTEL stations through ${esc(q.stations[0].end)}. 15:1 or more is light, dry powder; around 10:1 is average; under 10:1 is heavy. New snow settles fast, so these read a little low.</p></div>`;
+    <ul>${q.stations.map((x) => `<li><b>${esc(x.name)}</b> ${fmtNum(x.elev)} ft: ${roundIn(x.depth, 0)}" of snow from ${x.water}" of water on ${x.days} snow day${x.days > 1 ? "s" : ""} = ${Math.round(x.ratio)}:1</li>`).join("")}</ul></div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1312,12 +1323,9 @@ function renderMeter(ctx) {
   if (!p) { $("meter").hidden = true; return; }
   $("meter").hidden = false;
   const segs = Array.from({ length: 10 }, (_, i) => `<i class="${i < p.score ? "on" : ""}${i >= 6 ? " deep" : ""}"></i>`).join("");
-  $("meter").innerHTML = `<div class="meter-top">
-      <div class="meter-score"><b>${p.score}</b><small>/10</small></div>
-      <div class="meter-main"><div class="meter-k">Powder meter</div><div class="meter-label">${esc(p.label)}</div><div class="meter-bar" role="img" aria-label="${p.score} out of 10">${segs}</div></div>
-    </div>
+  $("meter").innerHTML = `<summary><span class="meter-k">Powder meter</span><span class="meter-bar" role="img" aria-label="${p.score} out of 10">${segs}</span><span class="meter-score">${p.score}<small>/10</small></span><span class="meter-why-t">Why</span></summary>
     <ul class="meter-why">${p.why.map(([n, t]) => `<li><span class="pt ${n > 0 ? "plus" : n < 0 ? "minus" : ""}">${n > 0 ? "+" : ""}${n}</span>${esc(t)}</li>`).join("") || "<li>No new snow and a quiet forecast.</li>"}</ul>
-    <p class="meter-note">Our own score: 1 point per inch of new snow (up to 7), plus leftovers and snow still falling, minus wind, adjusted for temperature and measured snow quality.</p>`;
+    <p class="meter-note">1 point per inch of new snow (up to 7), plus leftovers and snow still falling, minus wind, adjusted for temperature and snow density.</p>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1351,8 +1359,11 @@ function renderHourly(ctx) {
     }
   });
   const bands = segs.filter((g) => g.kind).map((g) => `<rect class="${g.kind}" x="${g.x.toFixed(1)}" y="${T - 4}" width="${g.w.toFixed(1)}" height="${H - T - B + 4}"/>`);
-  if (total < 0.05) labels.push(`<text class="quiet" x="${W / 2}" y="${(T + H - B) / 2 + 4}" text-anchor="middle">No snow in the forecast for the next 48 hours</text>`);
   const b = ctx.blend && ctx.blend.summit;
+  if (total < 0.05 && (!b || b.cum48[47].p90 < 0.5)) {
+    $("hourly").innerHTML = `<p class="dry-line">No snow in the forecast for the next 48 hours.</p>`;
+    return;
+  }
   let band = "", legendExtra = "";
   if (b) {
     const ctop = Math.max(1, b.cum48[47].p90 * 1.1);
@@ -1365,14 +1376,14 @@ function renderHourly(ctx) {
     band = `<path class="cumband" d="${monoPath(up)} ${monoPath(lo, false, true)} Z"/><path class="cumline" d="${monoPath(md)}"/>
       ${skier(md[47][0] - 10, md[47][1] + 0.5, 1.1, "", slopeDeg(md[40], md[47]), true)}
       <text class="ytop" x="${L}" y="12">running total: about ${r0(end.p50)}" (${r0(end.p10)}–${r0(end.p90)}") by ${esc(fmtLocal(hrs[47].t).replace(/:00/, ""))}</text>`;
-    legendExtra = `<span><i class="sw cumband-sw"></i>Running total, likely range (our blend)</span>`;
+    legendExtra = `<span><i class="sw cumband-sw"></i>Running total, likely range</span>`;
   }
   $("hourly").innerHTML = `<div class="hourly-sum"><span><b>${fmtIn(total)}</b> next 48 hr</span><span><b>${fmtIn(lifts)}</b> during lift hours</span><span><b>${fmtIn(total - lifts)}</b> overnight and off-hours</span></div>
     <svg viewBox="0 0 ${W} ${H}" class="hourly-svg" role="img" aria-label="Hourly snowfall at the summit for the next 48 hours, ${roundIn(total, 1)} inches in total.">
       ${bands.join("")}<line class="base" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>${bars.join("")}${band}${labels.join("")}
       <text class="ytop" x="${W - R}" y="12" text-anchor="end">bars: max ${roundIn(top, 1)}"/hr</text>
     </svg>
-    <div class="chart-legend"><span><i class="sw liftband-sw"></i>Lifts running (about 8:30 a.m. to 3:30 p.m.)</span><span><i class="sw nightband-sw"></i>Night</span><span><i class="sw hbar-sw"></i>Snow per hour, best guess</span>${legendExtra}</div>`;
+    <div class="chart-legend"><span><i class="sw liftband-sw"></i>Lifts running (about 8:30 a.m. to 3:30 p.m.)</span><span><i class="sw nightband-sw"></i>Night</span><span><i class="sw hbar-sw"></i>Snow per hour</span>${legendExtra}</div>`;
 }
 
 
@@ -1498,7 +1509,7 @@ function soften(vals) {
 
 function renderOdds(ctx) {
   const b = ctx.blend && ctx.blend.summit;
-  if (!b) { $("odds").innerHTML = `<p class="note">Snow odds are unavailable right now; the bars below are the single best-guess forecast.</p>`; return; }
+  if (!b) { $("odds").innerHTML = `<p class="dry-line">Snow odds unavailable right now.</p>`; return; }
   const x = b.next72;
   const spread = x.p90 - x.p10;
   const conf = x.p90 < 0.5 ? "Models agree: quiet" : spread <= 2 ? "Models agree" : spread <= 6 ? "Some disagreement" : "Models disagree a lot";
@@ -1515,15 +1526,14 @@ function renderOdds(ctx) {
       <text class="lbl" x="${X(x.p90)}" y="60" text-anchor="middle">${r0(x.p90)}"</text>
     </svg>
     <div class="chips"><span class="chips-k">Chance of at least</span>${chips}</div>
-    <p class="models-line">${b.models.map((m) => `<span>${esc(m.name)} <b>${r0(m.p50)}"</b></span>`).join("")}</p>
-    <p class="note">Our blend of ${b.runs} forecast runs from four weather models, each model weighted equally. The bar is the middle 80% of runs, the skier marks the most likely amount, and dots are each model's middle run. Models often under-forecast mountain snow.</p>`;
+    <p class="models-line">${b.models.map((m) => `<span>${esc(m.name)} <b>${r0(m.p50)}"</b></span>`).join("")}</p>`;
 }
 
 // ---------------------------------------------------------------------------
 // Theme: Auto (match device) / Light / Dark, saved on this device
 // ---------------------------------------------------------------------------
 function setupHeadings() {
-  document.querySelectorAll("h2[data-ic]").forEach((h) => { h.insertAdjacentHTML("afterbegin", `<span class="h-ic">${icon(h.dataset.ic)}</span>`); });
+  document.querySelectorAll("[data-ic]").forEach((h) => { h.insertAdjacentHTML("afterbegin", `<span class="h-ic">${icon(h.dataset.ic)}</span>`); });
 }
 
 function setupTheme() {
@@ -1585,9 +1595,8 @@ function renderCrowd(ctx) {
   const tip = c.pts >= 3
     ? "Lines at the base peak from opening to about 10:30. Be on the first chair, or ride up after 10:30 and stay up top. Lunch from 11:30 to 1 is busiest in the lodges."
     : c.pts >= 1 ? "Short waits at the base around opening; most lifts walk on by late morning." : "Expect walk-on lifts most of the day.";
-  $("crowd").innerHTML = `<div class="crowd-level lvl-${c.level.toLowerCase().replace(" ", "-")}">${esc(c.level)}</div>
-    <div><div class="crowd-why">${c.why.length ? `Because: ${esc(c.why.join(", "))}.` : "A regular weekday, no holiday, and under 3\" of new snow."} ${esc(tip)}</div>
-    <div class="crowd-note">Our estimate from the calendar, new snow and open terrain. Not live lift lines.</div></div>`;
+  $("crowd").innerHTML = `<div class="crowd-level lvl-${c.level.toLowerCase().replace(" ", "-")}">Crowds: ${esc(c.level.toLowerCase())}</div>
+    <div class="crowd-why">${c.why.length ? `${esc(c.why.join(", ").replace(/^./, (x) => x.toUpperCase()))}. ` : "Weekday, no holiday, under 3\" new. "}${esc(tip)}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1626,9 +1635,6 @@ function renderStormTracker(ctx) {
       <div class="st-tile"><div class="k">${M}Last 24 / 48 hr</div><div class="v">${fmtIn(r.summit.new_24h_in, 0)} <small>/ ${fmtIn(r.summit.new_48h_in, 0)}</small></div><div class="d">Resort, summit</div></div>
       <div class="st-tile"><div class="k">${F}Still to come</div><div class="v">${more >= 0.5 ? `about ${fmtIn(more, 0)}` : "Tapering off"}</div><div class="d">${more >= 0.5 ? "Model, until the next 12-hour dry spell" : "Little more snow in the next 48 hr"}</div></div>
     </div>`);
-  } else {
-    const nx = nextSnowDay(om);
-    parts.push(`<p class="st-none">No storm right now. ${nx ? `Next snow in the forecast: <b>${esc(nx.name)}</b>, about ${fmtIn(nx.amount)} at the summit ${F}` : "No snow of an inch or more in the 7-day forecast."}</p>`);
   }
   parts.push(qualityHtml(snowQuality(ctx)));
   // Forecast vs what fell: each morning the job saves the next-24-hour summit forecast; the next morning's report is the answer.
@@ -1640,16 +1646,22 @@ function renderStormTracker(ctx) {
   }
   if (pairs.length) {
     const last = pairs.slice(-7).reverse();
-    parts.push(`<h3 class="sub-h">Forecast vs what fell</h3>
+    parts.push(`<h4 class="sub-h">Forecast vs what fell</h4>
       <table class="fvm"><thead><tr><th>Morning of</th><th>${F}Forecast</th><th>${M}Reported</th><th></th></tr></thead><tbody>
       ${last.map((p) => { const diff = p.got - p.fc; const cls = Math.abs(diff) < 1 ? "ok" : diff > 0 ? "more" : "less";
         const lbl = Math.abs(diff) < 1 ? "On target" : diff > 0 ? `${roundIn(diff, 0)}" more than forecast` : `${roundIn(-diff, 0)}" less than forecast`;
         return `<tr><td>${esc(new Date(`${p.date}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}</td><td>${fmtIn(p.fc)}</td><td>${fmtIn(p.got, 0)}</td><td class="${cls}">${lbl}</td></tr>`; }).join("")}
-      </tbody></table>
-      <p class="note">Forecast: Open-Meteo for the summit, saved each morning for the next 24 hours. Reported: the resort's summit stake the next morning.</p>`);
-  } else {
-    parts.push(`<p class="note">Forecast vs what fell starts filling in after two mornings of the daily job.</p>`);
+      </tbody></table>`);
   }
+  const panel = $("stormtrack").closest(".panel");
+  panel.classList.toggle("folded", !active);
+  const meta = panel.querySelector(".st-meta") || panel.querySelector(".panel-head").appendChild(Object.assign(document.createElement("span"), { className: "meta st-meta" }));
+  meta.textContent = active ? "" : "No storm right now";
+  const tg = panel.querySelector(".fold-btn") || panel.querySelector(".panel-head").appendChild(Object.assign(document.createElement("button"), { type: "button", className: "fold-btn" }));
+  tg.hidden = active || !parts.filter(Boolean).length;
+  const sync = () => { const open = panel.classList.contains("unfolded"); tg.textContent = open ? "Hide" : "Show details"; tg.setAttribute("aria-expanded", String(open)); };
+  tg.onclick = () => { panel.classList.toggle("unfolded"); sync(); };
+  sync();
   $("stormtrack").innerHTML = parts.join("");
 }
 
@@ -1661,8 +1673,8 @@ function renderVerdict(ctx) {
   const om = ctx.om.summit;
   const p = powderScore(ctx);
   if (!p) { $("verdict").hidden = true; return; }
-  const head = p.score >= 6 ? "Go early." : p.score >= 4 ? "Worth going." : p.score >= 2 ? "Decent day." : "Groomer day.";
   const bits = [];
+  if (p.score >= 6) bits.push("go early");
   const fresh = r && r.summit.new_24h_in;
   if (isNum(fresh) && fresh > 0) bits.push(`${roundIn(fresh, 0)}" new up top${r.conditions ? ` on ${r.conditions.toLowerCase()}` : ""}`);
   else if (r && r.conditions) bits.push(`${r.conditions.toLowerCase()}`);
@@ -1678,12 +1690,16 @@ function renderVerdict(ctx) {
   }
   const more = om ? om.next24 : 0;
   if (more >= 2) bits.push(`about ${roundIn(more, 0)}" more on the way in the next 24 hours`);
-  else { const nx = nextSnowDay(om); if (nx && nx.i > om.todayIndex) bits.push(`next snow ${nx.name}`); }
+  else if (!ctx.blend) { const nx = nextSnowDay(om); if (nx && nx.i > om.todayIndex) bits.push(`next snow ${nx.name}`); }
   const c = crowdEstimate(ctx);
   if (c.pts >= 3) bits.push(`${c.level.toLowerCase()} crowds likely`);
   const text = bits.length ? `${bits[0].charAt(0).toUpperCase()}${bits[0].slice(1)}${bits.slice(1, 4).map((b) => `; ${b}`).join("")}.` : "";
-  $("verdict").hidden = false;
-  $("verdict").innerHTML = `<b>${esc(head)}</b> ${esc(text)}`;
+  const word = $("day-word");
+  word.textContent = p.label;
+  word.dataset.level = p.score >= 6 ? "powder" : p.score >= 4 ? "fresh" : "calm";
+  document.title = `${p.label}: Steamboat Snow Report`;
+  $("verdict").hidden = !text;
+  $("verdict").textContent = text;
 }
 
 // ---------------------------------------------------------------------------
@@ -1766,15 +1782,14 @@ function renderLayers(ctx) {
   const dl = depth ? `<line class="today" x1="${px0 - 4}" x2="${px0 + pw + 4}" y1="${Y(depth.v)}" y2="${Y(depth.v)}"/>
       <rect class="today-bg" x="${px0 + pw / 2 - 72}" y="${Y(depth.v) - 17}" width="144" height="14" rx="3"/>
       <text class="today-t" x="${px0 + pw / 2}" y="${Y(depth.v) - 6}" text-anchor="middle">On the ground today: ${roundIn(depth.v, 0)}"</text>` : "";
-  el.innerHTML = `<h3 class="sub-h">Storm layers</h3>
+  el.innerHTML = `<h4 class="sub-h">Storm layers</h4>
     <svg viewBox="0 0 ${W} ${H}" class="layers-svg" role="img" aria-label="Snowfall by storm this season, stacked oldest at the bottom: ${storms.length} storms, ${roundIn(sum, 0)} inches in total.">
       <defs><pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" class="grain"/><circle cx="4" cy="4" r=".5" class="grain"/></pattern></defs>
       <rect class="pit-wall" x="${px0 - 2}" y="${T - 6}" width="${pw + 4}" height="${H - B - T + 8}" rx="4"/>
       ${bands.join("")}<rect x="${px0}" y="${Y(acc)}" width="${pw}" height="${Y(0) - Y(acc)}" fill="url(#grain)" pointer-events="none"/>
       <line class="ground" x1="${px0 - 10}" x2="${px0 + pw + 10}" y1="${Y(0)}" y2="${Y(0)}"/>
       <g class="ruler">${ruler.join("")}</g>${dl}${lab}
-    </svg>
-    <p class="note">Each band is one storm's new snow this season, oldest at the bottom (${roundIn(sum, 0)}" in ${storms.length} storms of 3"+). Snow settles as it ages, so the stack is taller than what's on the ground${depth ? ` (${roundIn(depth.v, 0)}", ${esc(depth.src)})` : ""}. Resort summit stake where we have it, Tower SNOTEL depth gain before that.</p>`;
+    </svg>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1895,7 +1910,7 @@ function heroScene(ctx) {
   }
   if (cloudy) {
     const cl = (x, y, s) => `<g class="hs-cloud${reduce ? "" : " drift"}" transform="translate(${x},${y}) scale(${s})" style="animation-duration:${60 + x / 10}s"><path d="M0,20 a14,14 0 0 1 14,-14 a20,20 0 0 1 36,-4 a16,16 0 0 1 26,12 a10,10 0 0 1 2,20 h-74 a10,10 0 0 1 -4,-14 z"/></g>`;
-    sky.push(cl(380, 20, 1.2), cl(700, 4, 1.5), cl(980, 26, 1.1), cl(160, 44, 0.9));
+    sky.push(cl(330, 72, 1.1), cl(560, 58, 1.3), cl(1110, 58, 0.9), cl(120, 86, 0.9));
   }
   const flakes = snowing && !reduce ? Array.from({ length: 50 }, (_, i) => `<circle class="hs-flake" cx="${(i * 89) % 1200}" cy="-6" r="${1 + (i % 3) * 0.6}" style="animation-delay:-${((i * 37) % 70) / 10}s;animation-duration:${5 + ((i * 13) % 40) / 10}s"/>`).join("") : "";
   const hero = document.querySelector(".hero");
@@ -2038,8 +2053,8 @@ function renderUpdated(ctx) {
   const age = d && d.generated_at ? (Date.now() - Date.parse(d.generated_at)) / 36e5 : null;
   const stale = (isNum(age) && age > 30) || !d || failed > 0;
   const t = new Date().toLocaleTimeString("en-US", { timeZone: CONFIG.tz, hour: "numeric", minute: "2-digit" });
-  const bits = [`Checked ${t} MT`];
-  if (d && isNum(age)) bits.push(age > 30 ? `daily data is ${Math.round(age)} hours old` : `daily data from ${fmtTime(d.generated_at)}`);
+  const bits = [`Updated ${t} MT`];
+  if (d && isNum(age) && age > 30) bits.push(`daily data is ${Math.round(age)} hours old`);
   else if (!d) bits.push("no daily data");
   if (failed) bits.push(`${failed} forecast${failed > 1 ? "s" : ""} unavailable`);
   const el = $("updated");
@@ -2158,7 +2173,7 @@ async function renderSeasonCard(ctx) {
   if (!el || !ctx.daily.data || !ctx.daily.data.resort) { if (el) el.innerHTML = ""; return; }
   const cv = await drawSeasonCard(ctx);
   const url = cv.toDataURL("image/png");
-  el.innerHTML = `<h3 class="sub-h">Season card</h3>
+  el.innerHTML = `<h4 class="sub-h">Season card</h4>
     <img class="sc-img" src="${url}" alt="Season card: this season's snowfall, summit base, biggest day and powder days" width="1200" height="630">
     <div class="sc-btns"><button type="button" class="sc-share">Share</button><a class="sc-dl" download="steamboat-season.png" href="${url}">Download image</a></div>`;
   const share = el.querySelector(".sc-share");
@@ -2170,6 +2185,23 @@ async function renderSeasonCard(ctx) {
       else el.querySelector(".sc-dl").click();
     } catch { /* cancelled */ }
   };
+}
+
+// ---------------------------------------------------------------------------
+// Jump bar: the four chapters, with the one on screen marked
+// ---------------------------------------------------------------------------
+function setupJump() {
+  const nav = $("jump");
+  if (!nav || !("IntersectionObserver" in window)) return;
+  const links = [...nav.querySelectorAll("a")];
+  const mark = (id) => links.forEach((a) => { const on = a.getAttribute("href") === `#${id}`; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  const seen = new Map();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => seen.set(e.target.id, e.isIntersecting));
+    const first = links.map((a) => a.getAttribute("href").slice(1)).find((id) => seen.get(id));
+    if (first) mark(first);
+  }, { rootMargin: "-56px 0px -55% 0px" });
+  document.querySelectorAll(".chapter").forEach((c) => io.observe(c));
 }
 
 async function main(isRefresh = false) {
@@ -2196,6 +2228,7 @@ async function main(isRefresh = false) {
     setupTheme();
     setupHeadings();
     setupRefresh();
+    setupJump();
     renderCam();
     renderHero(ctx);
   }

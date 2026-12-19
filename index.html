@@ -28,9 +28,9 @@
   <div id="ptr" class="ptr" aria-hidden="true">❄</div>
   <header class="hero" data-sky="night">
     <div class="wrap hero-inner">
-      <p class="eyebrow">Steamboat Springs, Colorado · Mount Werner</p>
-      <h1>Steamboat Snow Report</h1>
+      <h1><span class="h1-site">Steamboat Snow Report</span><span class="h1-day" id="day-word"></span></h1>
       <p class="verdict" id="verdict" hidden></p>
+      <details class="meter" id="meter" hidden></details>
       <p class="countdown" id="countdown" hidden></p>
       <p class="updated" id="updated">Loading…</p>
       <div class="hero-btns"><button type="button" class="hero-btn" id="refresh-btn" aria-label="Refresh the data">↻ Refresh</button><button type="button" class="hero-btn" id="theme-btn">Theme: Auto</button></div>
@@ -46,101 +46,104 @@
     Preview with <strong>sample</strong> resort and SNOTEL data. These daily numbers are made up for layout testing.
   </div>
 
+  <nav class="jump" id="jump" aria-label="Page sections">
+    <div class="wrap jump-in"><a href="#today">Today</a><a href="#next-days">Next few days</a><a href="#the-mountain">The mountain</a><a href="#the-season">The season</a></div>
+  </nav>
+
   <main class="wrap">
-    <div id="alerts" class="alerts" aria-live="polite"></div>
-    <div id="powder" class="powder" hidden></div>
-
-    <section class="now" id="now" aria-label="Conditions right now"></section>
-    <section class="meter" id="meter" aria-label="Powder meter" hidden></section>
-
-    <p class="legend"><span class="dot m"></span> Measured on the mountain <span class="dot f"></span> Forecast model estimate</p>
-
-    <section class="panel" aria-labelledby="pack-h">
-      <div class="panel-head"><h2 id="pack-h" data-ic="mountain">Snowpack</h2><span class="meta">How deep it is, top to bottom</span></div>
-      <div class="pack">
-        <figure class="mountain">
-          <div class="mtn-box"><div id="mountain"></div><div id="mtn-info" class="mtn-info" hidden></div></div>
-          <div id="mtn-time" class="mtn-time" hidden></div>
-          <div id="lift-key" class="lift-key"></div>
-          <figcaption id="mountain-note" class="note"></figcaption>
-          <div id="stake-zoom" class="stake-zoom"></div>
-        </figure>
-        <div id="pack-stats" class="pack-stats"></div>
-      </div>
-      <div id="layers" class="layers"></div>
+    <section class="chapter" id="today" aria-labelledby="today-title">
+      <h2 class="ch-h" id="today-title">Today</h2>
+      <div id="alerts" class="alerts" aria-live="polite"></div>
+      <div id="powder" class="powder" hidden></div>
+      <div class="now" id="now" aria-label="Conditions right now"></div>
+      <p class="legend"><span class="dot m"></span> Measured <span class="dot f"></span> Forecast</p>
+      <section class="panel" aria-labelledby="report-h">
+        <div class="panel-head"><h3 id="report-h" data-ic="doc">Morning report</h3></div>
+        <div id="report"></div>
+      </section>
+      <section class="panel" aria-labelledby="cam-h">
+        <div class="panel-head"><h3 id="cam-h" data-ic="camera">Snow cams</h3></div>
+        <div id="cam" class="cams"></div>
+      </section>
     </section>
 
-    <section class="panel" aria-labelledby="report-h">
-      <div class="panel-head"><h2 id="report-h" data-ic="doc">Morning report</h2><span class="meta" id="report-meta"></span></div>
-      <div id="report"></div>
+    <section class="chapter" id="next-days" aria-labelledby="days-title">
+      <h2 class="ch-h" id="days-title">Next few days</h2>
+      <section class="panel" aria-labelledby="hourly-h">
+        <div class="panel-head"><h3 id="hourly-h" data-ic="storm2">Snow outlook</h3><span class="meta"><span class="dot f"></span> Forecast models, Open-Meteo</span></div>
+        <div id="odds" class="odds"></div>
+        <h4 class="sub-h">Next 48 hours at the summit</h4>
+        <div id="hourly"></div>
+      </section>
+      <section class="panel" aria-labelledby="week-h">
+        <div class="panel-head"><h3 id="week-h" data-ic="calendar">7-day forecast</h3><span class="meta"><span class="dot f"></span> Open-Meteo</span></div>
+        <div id="week"></div>
+      </section>
+      <section class="panel" aria-labelledby="stormtrack-h">
+        <div class="panel-head"><h3 id="stormtrack-h" data-ic="heavysnow">Storm tracker</h3></div>
+        <div id="stormtrack"></div>
+      </section>
+      <section class="panel" aria-labelledby="storm-h">
+        <div class="panel-head"><h3 id="storm-h" data-ic="wind">Wind and storm</h3><span class="meta"><span class="dot f"></span> Forecast models</span></div>
+        <div id="storm" class="storm"></div>
+      </section>
+      <section class="panel" aria-labelledby="nws-h">
+        <details class="nws-wrap">
+          <summary class="panel-head"><h3 id="nws-h" data-ic="doc">NWS forecast for town</h3><span class="meta">Tap to open</span></summary>
+          <div id="nws-text" class="nws-text"><p class="muted">Loading…</p></div>
+        </details>
+      </section>
     </section>
 
-    <section class="panel" aria-labelledby="lifts-h">
-      <div class="panel-head"><h2 id="lifts-h" data-ic="lift">Lifts and runs</h2><span class="meta" id="lifts-meta"></span></div>
-      <div class="crowd" id="crowd"></div>
-      <div class="lifts-runs">
-        <div id="lifts"></div>
-        <div id="runs"></div>
-      </div>
+    <section class="chapter" id="the-mountain" aria-labelledby="mountain-title">
+      <h2 class="ch-h" id="mountain-title">The mountain</h2>
+      <section class="panel" aria-labelledby="ladder-h">
+        <div class="panel-head"><h3 id="ladder-h" data-ic="pin">Conditions by elevation</h3></div>
+        <div id="ladder" class="ladder"></div>
+        </section>
+      <section class="panel" aria-labelledby="lifts-h">
+        <div class="panel-head"><h3 id="lifts-h" data-ic="lift">Lifts and runs</h3><span class="meta" id="lifts-meta"></span></div>
+        <div class="crowd" id="crowd"></div>
+        <div class="lifts-runs">
+          <div id="lifts"></div>
+          <div id="runs"></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="pack-h">
+        <div class="panel-head"><h3 id="pack-h" data-ic="mountain">Snowpack</h3></div>
+        <div class="pack">
+          <figure class="mountain">
+            <div class="mtn-box"><div id="mountain"></div><div id="mtn-info" class="mtn-info" hidden></div></div>
+            <div id="mtn-time" class="mtn-time" hidden></div>
+            <div id="lift-key" class="lift-key"></div>
+            <figcaption id="mountain-note" class="note"></figcaption>
+            </figure>
+          <div id="pack-stats" class="pack-stats"></div>
+        </div>
+        <details class="pack-more" id="pack-more"><summary>Stake close-ups and storm layers</summary><div id="stake-zoom" class="stake-zoom"></div><div id="layers" class="layers"></div></details>
+      </section>
     </section>
 
-    <section class="panel" aria-labelledby="ladder-h">
-      <div class="panel-head"><h2 id="ladder-h" data-ic="pin">Conditions by elevation</h2><span class="meta">Highest first</span></div>
-      <div id="ladder" class="ladder"></div>
-      <p class="note">Measured: resort snow stakes and weather stations, NRCS SNOTEL, NWS stations. Forecast: Open-Meteo at each spot's elevation. Mountains wring extra snow out of storms, and models often under-forecast it.</p>
+    <section class="chapter" id="the-season" aria-labelledby="season-title">
+      <h2 class="ch-h" id="season-title">The season</h2>
+      <section class="panel" aria-labelledby="season-h">
+        <div class="panel-head"><h3 id="season-h" data-ic="chart">This season</h3><span class="meta"><span class="dot m"></span> Snow depth since Oct 1</span></div>
+        <div id="season"></div>
+        <div id="season-card" class="season-card"></div>
+      </section>
+      <section class="panel" aria-labelledby="more-h">
+        <div class="panel-head"><h3 id="more-h" data-ic="skierIc">Other reports</h3></div>
+        <div class="more">
+          <a class="more-card" href="https://www.steamboat.com/the-mountain/mountain-report" rel="noopener"><b>Steamboat mountain report</b><span>The resort's official snow, lift and grooming report.</span></a>
+          <a class="more-card" href="https://avalanche.state.co.us/" rel="noopener"><b>Avalanche forecast (CAIC)</b><span>Steamboat &amp; Flat Tops zone. Read it before Buffalo Pass or Rabbit Ears.</span></a>
+          <a class="more-card" href="https://www.cotrip.org/" rel="noopener"><b>Road conditions (COtrip)</b><span>US-40 over Rabbit Ears Pass, chain laws and closures.</span></a>
+          <a class="more-card" href="https://opensnow.com/dailysnow/steamboat" rel="noopener"><b>OpenSnow Steamboat Daily Snow</b><span>A local forecaster's daily write-up.</span></a>
+          <a class="more-card" href="https://www.weather.gov/gjt/" rel="noopener"><b>NWS Grand Junction</b><span>Watches, warnings and the forecast discussion.</span></a>
+          <a class="more-card" href="https://www.nrcs.usda.gov/resources/data-and-reports/snow-and-climate-monitoring-predictive-maps" rel="noopener"><b>NRCS SNOTEL</b><span>Snowpack stations and maps for all of Colorado.</span></a>
+        </div>
+      </section>
     </section>
 
-    <section class="panel" aria-labelledby="hourly-h">
-      <div class="panel-head"><h2 id="hourly-h" data-ic="storm2">Snow outlook</h2><span class="meta"><span class="dot f"></span> Forecast models, Open-Meteo</span></div>
-      <div id="odds" class="odds"></div>
-      <h3 class="sub-h">Next 48 hours at the summit</h3>
-      <div id="hourly"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="stormtrack-h">
-      <div class="panel-head"><h2 id="stormtrack-h" data-ic="heavysnow">Storm tracker</h2><span class="meta">Running total and how the forecast did</span></div>
-      <div id="stormtrack"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="week-h">
-      <div class="panel-head"><h2 id="week-h" data-ic="calendar">7-day forecast</h2><span class="meta"><span class="dot f"></span> Open-Meteo</span></div>
-      <div id="week"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="season-h">
-      <div class="panel-head"><h2 id="season-h" data-ic="chart">This season</h2><span class="meta"><span class="dot m"></span> Snow depth since Oct 1</span></div>
-      <div id="season"></div>
-      <div id="season-card" class="season-card"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="storm-h">
-      <div class="panel-head"><h2 id="storm-h" data-ic="wind">Wind and storm</h2><span class="meta"><span class="dot f"></span> Forecast models</span></div>
-      <div id="storm" class="storm"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="cam-h">
-      <div class="panel-head"><h2 id="cam-h" data-ic="camera">Snow cams</h2><span class="meta">Live from the resort</span></div>
-      <div id="cam" class="cams"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="nws-h">
-      <details class="nws-wrap">
-        <summary class="panel-head"><h2 id="nws-h" data-ic="doc">NWS forecast for town</h2><span class="meta">National Weather Service, Grand Junction · tap to open</span></summary>
-        <div id="nws-text" class="nws-text"><p class="muted">Loading…</p></div>
-      </details>
-    </section>
-
-    <section class="panel" aria-labelledby="more-h">
-      <div class="panel-head"><h2 id="more-h" data-ic="skierIc">Other reports</h2><span class="meta">Before you go</span></div>
-      <div class="more">
-        <a class="more-card" href="https://www.steamboat.com/the-mountain/mountain-report" rel="noopener"><b>Steamboat mountain report</b><span>The resort's official snow, lift and grooming report.</span></a>
-        <a class="more-card" href="https://avalanche.state.co.us/" rel="noopener"><b>Avalanche forecast (CAIC)</b><span>Steamboat &amp; Flat Tops zone. Read it before Buffalo Pass or Rabbit Ears.</span></a>
-        <a class="more-card" href="https://www.cotrip.org/" rel="noopener"><b>Road conditions (COtrip)</b><span>US-40 over Rabbit Ears Pass, chain laws and closures.</span></a>
-        <a class="more-card" href="https://opensnow.com/dailysnow/steamboat" rel="noopener"><b>OpenSnow Steamboat Daily Snow</b><span>A local forecaster's daily write-up.</span></a>
-        <a class="more-card" href="https://www.weather.gov/gjt/" rel="noopener"><b>NWS Grand Junction</b><span>Watches, warnings and the forecast discussion.</span></a>
-        <a class="more-card" href="https://www.nrcs.usda.gov/resources/data-and-reports/snow-and-climate-monitoring-predictive-maps" rel="noopener"><b>NRCS SNOTEL</b><span>Snowpack stations and maps for all of Colorado.</span></a>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
