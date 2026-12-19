@@ -984,6 +984,8 @@ function renderLifts(ctx) {
   const up = lifts.filter((l) => l.status !== "closed"), shut = lifts.filter((l) => l.status === "closed");
   const hrs = [...new Set(up.map((l) => l.hours).filter(Boolean))];
   $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts open</span></div>
+    ${liftChanges(lifts)}
+    <div id="wind-risk"></div>
     ${up.length ? `<ul class="lift-chips">${up.map(chip).join("")}</ul>` : ""}
     ${hrs.length === 1 ? `<p class="lift-hrs">All open lifts: ${esc(hrs[0])}</p>` : ""}
     ${shut.length ? `<details class="groomed"><summary>${shut.length} lifts closed</summary><ul class="lift-chips">${shut.map(chip).join("")}</ul></details>` : ""}`;
@@ -999,7 +1001,68 @@ function renderLifts(ctx) {
     ${levels}
     ${groomed.length ? `<details class="groomed"><summary>${groomed.length} groomed runs open today</summary><p>${groomed.map(esc).join(", ")}</p></details>` : ""}
     ${isNum(r.night_trails_open) && r.night_trails_open > 0 ? `<p class="note">Night skiing: ${r.night_trails_open} runs lit tonight.</p>` : ""}`;
-  $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${r.stale ? " (old, feed was down)" : ""}`;
+  const checked = r.lifts_checked_at && Date.now() - new Date(r.lifts_checked_at) < 3 * 3600e3 ? `, lifts checked ${esc(fmtClock(r.lifts_checked_at))}` : "";
+  $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${checked}${r.stale ? " (old, feed was down)" : ""}`;
+}
+
+function fmtClock(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString("en-US", { timeZone: CONFIG.tz, hour: "numeric", minute: "2-digit" });
+}
+
+// Lifts whose status changed today, newest first. The time is the 15-minute check that first saw it.
+function liftChanges(lifts) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: CONFIG.tz });
+  const ch = lifts.filter((l) => l.status_since && new Date(l.status_since).toLocaleDateString("en-CA", { timeZone: CONFIG.tz }) === today)
+    .sort((a, b) => new Date(b.status_since) - new Date(a.status_since));
+  if (!ch.length) return "";
+  const verb = { open: "opened about", hold: "on hold since about", closed: "closed about", scheduled: "scheduled as of" };
+  return `<ul class="lift-changes" aria-label="Lift changes today">${ch.map((l) =>
+    `<li class="st-${l.status}"><span class="ldot" aria-hidden="true"></span><b>${esc(l.name)}</b> ${verb[l.status] || ""} ${esc(fmtClock(l.status_since))}</li>`).join("")}</ul>`;
+}
+
+// Hourly wind-hold risk for the exposed lifts during lift hours. Only shown when some hour
+// reaches WIND_RISK_MPH; on calm days it renders nothing.
+const WIND_RISK_MPH = 35, WIND_HOLD_MPH = 40;
+function renderWindRisk(ctx) {
+  const el = $("wind-risk");
+  if (el) el.innerHTML = windHoldStrip(ctx);
+}
+function windHoldStrip(ctx) {
+  const r = ctx.daily.data && ctx.daily.data.resort;
+  const rows = [
+    { zone: "summit", label: "Upper lifts", lifts: exposedLifts(r).filter((n) => !/gondola/i.test(n)) },
+    { zone: "mid_mountain", label: "Gondola", lifts: exposedLifts(r).filter((n) => /gondola/i.test(n)) },
+  ].filter((x) => ctx.om[x.zone] && x.lifts.length);
+  if (!rows.length) return "";
+  // Today's lift hours, or tomorrow's once today's are over.
+  const om0 = ctx.om[rows[0].zone], now = om0.current.time;
+  let day = now.slice(0, 10);
+  if (+now.slice(11, 13) >= 15) day = om0.daily.time[om0.todayIndex + 1] || day;
+  const hours = [8, 9, 10, 11, 12, 13, 14, 15];
+  const gustsFor = (zone) => {
+    const h = ctx.om[zone].hourly;
+    return hours.map((hr) => {
+      const i = h.time.indexOf(`${day}T${String(hr).padStart(2, "0")}:00`);
+      return i >= 0 ? h.wind_gusts_10m[i] : null;
+    });
+  };
+  const data = rows.map((x) => ({ ...x, g: gustsFor(x.zone) }));
+  const peak = Math.max(...data.flatMap((x) => x.g.filter(isNum)));
+  if (!(peak >= WIND_RISK_MPH)) return "";
+  const lvl = (g) => (!isNum(g) ? "na" : g >= WIND_HOLD_MPH ? "likely" : g >= WIND_RISK_MPH ? "possible" : "low");
+  const hl = (hr) => (hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`);
+  const whenWord = day === now.slice(0, 10) ? "today" : "tomorrow";
+  return `<div class="wind-risk" role="group" aria-label="Wind-hold risk by hour, ${whenWord}">
+    <p class="wr-title">Wind-hold risk ${whenWord}</p>
+    <div class="wr-grid" style="--n:${hours.length}">
+      <span></span>${hours.map((hr) => `<span class="wr-h">${hl(hr)}</span>`).join("")}
+      ${data.map((x) => `<span class="wr-k" title="${esc(x.lifts.join(", "))}">${esc(x.label)}</span>${x.g.map((g, k) =>
+        `<span class="wr-c wr-${lvl(g)}" title="${esc(`${hl(hours[k])}: gusts ${fmtMph(g)}`)}">${isNum(g) ? Math.round(g) : ""}</span>`).join("")}`).join("")}
+    </div>
+    <p class="wr-key"><span class="wr-c wr-possible"></span>Gusts ${WIND_RISK_MPH}+ mph, hold possible <span class="wr-c wr-likely"></span>${WIND_HOLD_MPH}+ mph, hold likely</p>
+    <p class="meta">${F} Open-Meteo hourly gusts in mph, summit and mid-mountain. Upper lifts: ${esc(data[0].lifts.join(", "))}.</p>
+  </div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1206,10 +1269,6 @@ function renderStorm(ctx) {
   if (summit) {
     const g = summit.gustMax48, hold = isNum(g) && g >= 40;
     lines.push(`<p class="wx-line ${hold ? "warn" : ""}">${F}Summit gusts up to <b>${fmtMph(g)}</b>${summit.gustMax48Time ? ` around ${esc(fmtLocal(summit.gustMax48Time))}` : ""} in the next 48 hours. ${hold ? "Upper lifts may go on wind hold." : "That's below typical wind-hold levels (about 40 mph)."}</p>`);
-    if (isNum(g) && g >= 35) {
-      const ex = exposedLifts(ctx.daily.data && ctx.daily.data.resort);
-      if (ex.length) lines.push(`<p class="wx-holds">${hold ? "Most likely to hold" : "Most exposed to wind"}: ${ex.map(esc).join(", ")}.</p>`);
-    }
     const fz = isNum(summit.freezeMax48) && summit.freezeMax48 < CONFIG.zones[0].elevFt
       ? "Below town for the next 48 hours, so everything falls as snow."
       : `It ranges from ${fmtFt(summit.freezeMin48)} to ${fmtFt(summit.freezeMax48)} over the next 48 hours.`;
@@ -2313,6 +2372,7 @@ async function main(isRefresh = false) {
   renderCountdown(ctx);
   renderSnowpack(ctx);
   renderLadder(ctx);
+  renderWindRisk(ctx);
   renderWeek(ctx);
   renderHero(ctx);
   renderSeasonCard(ctx).catch((e) => console.warn("Season card", e));

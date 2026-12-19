@@ -9,6 +9,9 @@ on:
     # Storm days only: every 2 hours during lift hours (9, 11 a.m., 1, 3 p.m. MST). The script exits without
     # changes unless it snowed 2+ in overnight or 2+ in is forecast in the next 24 h.
     - cron: "0 16,18,20,22 * * *"
+    # Lift hours: every 15 minutes, 8:00 a.m. to 4:00 p.m. MST. Refreshes only lifts, runs and the
+    # resort's weather stations (--lifts-only); snow numbers, SNOTEL and history.json are left alone.
+    - cron: "5,20,35,50 15-22 * * *"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +39,9 @@ jobs:
       - name: Build data.json
         if: steps.fresh.outputs.skip != 'true'
         run: |
-          if [ "${{ github.event.schedule }}" = "0 16,18,20,22 * * *" ]; then
+          if [ "${{ github.event.schedule }}" = "5,20,35,50 15-22 * * *" ]; then
+            python3 scripts/update_data.py --out data.json --lifts-only
+          elif [ "${{ github.event.schedule }}" = "0 16,18,20,22 * * *" ]; then
             python3 scripts/update_data.py --out data.json --only-if-stormy
           else
             python3 scripts/update_data.py --out data.json
@@ -49,5 +54,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json history.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
-          git commit -m "data: daily update $(TZ=America/Denver date +%F)"
+          if [ "${{ github.event.schedule }}" = "5,20,35,50 15-22 * * *" ]; then
+            git commit -q -m "data: lift check $(TZ=America/Denver date '+%F %H:%M')"
+          else
+            git commit -q -m "data: daily update $(TZ=America/Denver date +%F)"
+          fi
+          git pull -q --rebase origin main
           git push

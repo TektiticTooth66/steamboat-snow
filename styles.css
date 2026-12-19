@@ -1053,3 +1053,18 @@ html[data-theme="dark"] .pm-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="d
 .pm-svg .pm-stem { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
 .pm-svg .pm-name { font: 700 10.5px var(--cond); fill: var(--muted); letter-spacing: .03em; }
 .pm-svg .pm-temp { font: 700 15px var(--cond); fill: var(--strong); }
+
+/* Lift changes today and wind-hold risk strip (2026-12-19) */
+.lift-changes { list-style: none; margin: 4px 0 12px; padding: 0; display: grid; gap: 4px; font-size: .92rem; }
+.lift-changes li { display: flex; align-items: center; gap: 8px; }
+.lift-changes .ldot { margin-top: 0; width: 9px; height: 9px; flex: none; }
+.wind-risk { margin: 4px 0 14px; }
+.wind-risk .wr-title { margin: 0 0 6px; font-weight: 600; }
+.wr-grid { display: grid; grid-template-columns: minmax(78px, auto) repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: center; }
+.wr-h { font-size: .72rem; color: var(--muted); text-align: center; }
+.wr-k { font-size: .85rem; font-weight: 500; padding-right: 6px; white-space: nowrap; }
+.wr-c { display: block; height: 26px; border-radius: 4px; font-size: .75rem; font-variant-numeric: tabular-nums; text-align: center; line-height: 26px; color: var(--muted); background: color-mix(in srgb, var(--muted) 10%, transparent); }
+.wr-possible { background: color-mix(in srgb, var(--amber) 35%, transparent); color: inherit; }
+.wr-likely { background: var(--amber); color: #1d1300; font-weight: 600; }
+.wr-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 2px; font-size: .8rem; color: var(--muted); }
+.wr-key .wr-c { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }

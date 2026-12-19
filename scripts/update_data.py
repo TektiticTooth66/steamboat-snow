@@ -185,6 +185,59 @@ def parse_resort(feed):
     return out
 
 
+def carry_since(new, old, now):
+    """Give each lift a status_since time: when a check first saw its current status today.
+    The resort feed has no such time (its UpdateDate is the last edit, often days old), so the
+    job records the change itself. Null means unchanged since the first check of the day."""
+    today = now.date().isoformat()
+    prev = {l.get("name"): l for l in (old or {}).get("lifts") or []}
+    same_day = ((old or {}).get("lifts_checked_at") or "")[:10] == today
+    for l in new.get("lifts") or []:
+        p = prev.get(l["name"])
+        if not same_day or p is None:
+            l["status_since"] = None
+        elif p.get("status") != l["status"]:
+            l["status_since"] = now.isoformat(timespec="minutes")
+        else:
+            l["status_since"] = p.get("status_since")
+    new["lifts_checked_at"] = now.isoformat(timespec="minutes")
+
+
+def lifts_only(a, old, now):
+    """Lift-hours refresh: update lifts, runs and resort weather; leave snow numbers, SNOTEL,
+    summary and history.json as the daily run wrote them."""
+    r = old.get("resort")
+    if not r:
+        print("No resort section in data.json yet; skipping the lift refresh.")
+        return 0
+    try:
+        feed = json.load(open(a.resort_file)) if a.resort_file else json.loads(fetch(RESORT_URL))
+    except Exception as e:
+        print(f"Resort feed failed ({e}); leaving data.json untouched.", file=sys.stderr)
+        return 0
+    snow = feed.get("SnowReport") or {}
+    top = lambda k: snow.get(k) if snow.get(k) is not None else feed.get(k)
+    fresh = {**lifts_trails(feed.get("MountainAreas") or []),
+             "lifts_open": num(top("TotalOpenLifts")), "lifts_total": num(top("TotalLifts")),
+             "trails_open": num(top("TotalOpenTrails")), "trails_total": num(top("TotalTrails")),
+             "weather": resort_weather(feed.get("CurrentConditions") or {})}
+    if not fresh["lifts"]:
+        print("Resort feed has no lifts; leaving data.json untouched.", file=sys.stderr)
+        return 0
+    before = {"lifts": r.get("lifts"), "lifts_checked_at": r.get("lifts_checked_at")}
+    for k, v in fresh.items():
+        if v is not None or k == "weather":
+            r[k] = v
+    carry_since(r, before, now)
+    old["resort"] = r
+    validate(old)
+    with open(a.out, "w") as f:
+        json.dump(old, f, indent=2, allow_nan=False); f.write("\n")
+    moved = [l["name"] for l in r["lifts"] if l.get("status_since") == r["lifts_checked_at"]]
+    print(f"Wrote {a.out}: lifts refreshed{', changed: ' + ', '.join(moved) if moved else ''}")
+    return 0
+
+
 # ---------------------------------------------------------------- snotel
 def parse_snotel(text, sid, name, zone, elev):
     lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
@@ -371,6 +424,8 @@ def main():
     ap.add_argument("--snotel-dir", help="dir with <id with : replaced by _>.csv instead of fetching")
     ap.add_argument("--no-forecast", action="store_true")
     ap.add_argument("--history", default="history.json", help="season history file to update ('' to skip)")
+    ap.add_argument("--lifts-only", action="store_true",
+                    help="lift-hours runs: refresh only lifts, runs and resort weather in an existing data.json")
     ap.add_argument("--only-if-stormy", action="store_true",
                     help="extra daytime runs: do nothing unless it snowed 2+ in or 2+ in is forecast in 24 h")
     a = ap.parse_args()
@@ -382,6 +437,8 @@ def main():
     except (OSError, ValueError):
         old = {}
     status, errors = {}, []
+    if a.lifts_only:
+        return lifts_only(a, old, now)
     if a.only_if_stormy:
         r = old.get("resort") or {}
         fell = ((r.get("summit") or {}).get("new_24h_in") or 0) >= 2
@@ -396,6 +453,7 @@ def main():
     try:
         feed = json.load(open(a.resort_file)) if a.resort_file else json.loads(fetch(RESORT_URL))
         resort = parse_resort(feed); status["resort"] = "ok"
+        carry_since(resort, old.get("resort"), now)
     except Exception as e:
         errors.append(f"resort: {e}")
         resort = old.get("resort")

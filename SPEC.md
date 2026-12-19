@@ -206,7 +206,8 @@ Rules:
 - `notice`: the resort's alert line, plain text, max 280 chars
 - `report_text`: the resort's morning report minus greeting, max 700 chars, shown as a quote with a link to the full report
 - `weather`: `{base|mid_mountain|summit: {observed_at, temp_f, wind_chill_f, wind_mph, gust_mph, wind_dir, skies, high_f, low_f}}` from the resort's own stations (measured)
-- `lifts`: `[{name, status: open|scheduled|hold|closed, type, hours}]` ("scheduled" = runs today, before opening)
+- `lifts`: `[{name, status: open|scheduled|hold|closed, type, hours, status_since}]` ("scheduled" = runs today, before opening). `status_since` (added 2026-12-19): ISO time of the job check that first saw the current status today, or null if unchanged since the first check of the day. The feed's own UpdateDate is not used (it is the last edit, often days old).
+- `lifts_checked_at` (added 2026-12-19): ISO time of the latest lift check. During lift hours the workflow runs `update_data.py --lifts-only` every 15 minutes (8:05 a.m. to 3:50 p.m. MST), which refreshes only `lifts`, `lifts_open/total`, `trails_*`, `groomed_runs` and `weather`; snow numbers, SNOTEL, summary and history.json stay as the daily run wrote them. The page shows lift changes today and, only when summit or mid-mountain gusts reach 35 mph in lift hours, an hourly wind-hold risk strip from Open-Meteo (modeled).
 - `trails_by_level`: `{green|blue|blue_black|black|double_black|park: {open, total}}`
 - `groomed_runs`: names of open runs groomed today
 - Any section may carry `"stale": true` (kept from the last good run); `source_status` lists `ok|stale|failed` per source.
