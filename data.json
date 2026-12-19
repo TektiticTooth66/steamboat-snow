@@ -28,7 +28,7 @@
     },
     "lifts_open": 15,
     "lifts_total": 23,
-    "trails_open": 44,
+    "trails_open": 45,
     "trails_total": 184,
     "comment": null,
     "operating_status": "Open",
@@ -42,35 +42,35 @@
     "report_text": "Our Mid mountain base is 35 inches, the temperature is 28 degrees, the winds are 3 miles per hour from the W, with partly cloudy skies. The Summit base is 50 inches, the temperature is 21 degrees, the winds are 5 miles per hour from the W, with partly cloudy skies. The base temperature is 24 degrees. We will be skiing and riding on 16 lifts,44 runs, and 617 acres on PP/MM snow. Tonight, December 19th, Santa Saddles Up at Steamboat Resort! Watch Santa ride in on horseback at 1:00 PM, then grab photos with Santa and his horses, free hot chocolate, and stay for a dazzling 5:30 PM drone show with surprise visits from the PAW Patrol pups. It's all free, so bring the whole family.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-19T12:52:46-07:00",
-        "temp_f": 39,
-        "wind_chill_f": 39,
+        "observed_at": "2026-12-19T15:49:46-07:00",
+        "temp_f": 43,
+        "wind_chill_f": 43,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
-        "skies": "Partly Cloudy",
+        "skies": "Sunny",
         "high_f": 29,
         "low_f": 26
       },
       "mid_mountain": {
-        "observed_at": "2026-12-19T12:52:46-07:00",
-        "temp_f": 31,
-        "wind_chill_f": 26,
-        "wind_mph": 5,
+        "observed_at": "2026-12-19T15:49:46-07:00",
+        "temp_f": 32,
+        "wind_chill_f": 28,
+        "wind_mph": 4,
         "gust_mph": null,
-        "wind_dir": "NNW",
-        "skies": "Partly Cloudy",
+        "wind_dir": "NW",
+        "skies": "Sunny",
         "high_f": 29,
         "low_f": 26
       },
       "summit": {
-        "observed_at": "2026-12-19T12:52:46-07:00",
+        "observed_at": "2026-12-19T15:49:46-07:00",
         "temp_f": 24,
         "wind_chill_f": 10,
         "wind_mph": 18,
-        "gust_mph": 26,
-        "wind_dir": "W",
-        "skies": "Mostly Cloudy",
+        "gust_mph": 27,
+        "wind_dir": "WNW",
+        "skies": "Sunny",
         "high_f": 29,
         "low_f": 26
       }
@@ -85,17 +85,17 @@
       },
       {
         "name": "Wild Blue Gondola Lower",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Wild Blue Gondola Upper",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Bar-UE",
@@ -127,10 +127,10 @@
       },
       {
         "name": "Elkhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Four Points",
@@ -141,10 +141,10 @@
       },
       {
         "name": "Greenhorn Ranch Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:45 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Mahogany Ridge Express",
@@ -169,10 +169,10 @@
       },
       {
         "name": "South Peak",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Storm Peak Express",
@@ -183,17 +183,17 @@
       },
       {
         "name": "Sundown Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Sunshine Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Thunderhead Express",
@@ -204,10 +204,10 @@
       },
       {
         "name": "Bonanza",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Buckaroo Carpet",
@@ -218,31 +218,31 @@
       },
       {
         "name": "Easy Rider",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Two Whoops 1",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Two Whoops 2",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       },
       {
         "name": "Wrangler",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2026-12-19T15:51-07:00"
       }
     ],
     "trails_by_level": {
@@ -251,7 +251,7 @@
         "total": 73
       },
       "green": {
-        "open": 15,
+        "open": 16,
         "total": 24
       },
       "blue": {
@@ -335,7 +335,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-19T12:58-07:00"
+    "lifts_checked_at": "2026-12-19T15:51-07:00"
   },
   "snotel": [
     {
