@@ -1514,12 +1514,10 @@ function renderOdds(ctx) {
   const b = ctx.blend && ctx.blend.summit;
   if (!b) { $("odds").innerHTML = `<p class="dry-line">Snow odds unavailable right now.</p>`; return; }
   const x = b.next72;
-  const spread = x.p90 - x.p10;
-  const conf = x.p90 < 0.5 ? "Models agree: quiet" : spread <= 2 ? "Models agree" : spread <= 6 ? "Some disagreement" : "Models disagree a lot";
   const top = Math.max(2, x.p90 * 1.15, ...b.models.map((m) => m.p50 * 1.15));
   const X = (v) => 8 + (v / top) * 584;
   const chips = [1, 3, 6, 12].map((t) => { const p = Math.round(x.prob(t) * 100); return `<div class="chip ${p >= 60 ? "hi" : p >= 30 ? "mid" : ""}"><b>${p}%</b><span>${t}"+</span></div>`; }).join("");
-  $("odds").innerHTML = `<p class="odds-line">${outlookSentence(b, "summit")} <span class="conf">${conf}.</span></p>
+  $("odds").innerHTML = `<p class="odds-line">${outlookSentence(b, "summit")}</p>
     <svg viewBox="0 0 600 64" class="odds-bar" role="img" aria-label="Likely range ${r0(x.p10)} to ${r0(x.p90)} inches, most likely ${r0(x.p50)}">
       <line class="trk" x1="8" x2="592" y1="40" y2="40"/>
       <rect class="rng" x="${X(x.p10)}" y="34" width="${Math.max(3, X(x.p90) - X(x.p10))}" height="12" rx="6"/>
