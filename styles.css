@@ -941,3 +941,73 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 .more-list a { font-weight: 600; color: var(--blue); text-decoration: none; }
 .more-list a:hover { text-decoration: underline; }
 .more-list span { display: block; font-size: .88rem; color: var(--muted); }
+
+/* ===========================================================================
+   Graphics round: phone elevation ladder, phone calendar strips,
+   phone season labels, snow outlook ruler
+   =========================================================================== */
+/* Elevation ladder (phones) */
+.lad-phone { display: none; }
+@media (max-width: 700px) {
+  .ladder .lad-table { display: none; }
+  .ladder .lad-toggle { display: inline-block; margin-top: 6px; }
+  .ladder:not(.show-table) .lad-phone { display: grid; grid-template-columns: 78px 1fr; column-gap: 8px; align-items: start; }
+  .ladder.show-table .lad-table { display: block; }
+}
+.lp-svg { display: block; overflow: visible; }
+.lp-svg .lp-mtn { stroke: #7b98bb; stroke-width: 1; }
+.lp-svg .ls1 { stop-color: #ffffff; } .lp-svg .ls2 { stop-color: #c6d8eb; } .lp-svg .ls3 { stop-color: #6d8db2; }
+html[data-theme="dark"] .lp-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="dark"] .lp-svg .ls2 { stop-color: #4d6f99; } html[data-theme="dark"] .lp-svg .ls3 { stop-color: #1d3a5c; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .lp-svg .ls1 { stop-color: #dfe9f4; } html:not([data-theme="light"]) .lp-svg .ls2 { stop-color: #4d6f99; } html:not([data-theme="light"]) .lp-svg .ls3 { stop-color: #1d3a5c; } }
+.lp-svg .lp-pin { fill: var(--patrol); stroke: var(--bg); stroke-width: 2; }
+.lp-svg .lp-lead { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.lp-rows { display: grid; grid-auto-rows: 74px; }
+.lp-row { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-content: center; border-bottom: 1px solid var(--line); }
+.lp-row:last-child { border-bottom: 0; }
+.lp-name b { font: 700 1.1rem var(--cond); color: var(--strong); }
+.lp-name span { font-size: .78rem; color: var(--muted); }
+.lp-now { grid-row: 1 / 3; grid-column: 2; display: flex; align-items: center; gap: 4px; }
+.lp-now b { font: 700 1.6rem/1 var(--cond); color: var(--strong); }
+.lp-now span { font-size: .76rem; color: var(--muted); max-width: 4.2em; line-height: 1.15; }
+.lp-now .ic.wx { width: 22px; height: 22px; }
+.lp-snow { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: .8rem; color: var(--muted); }
+.lp-snow b { font: 700 .98rem var(--cond); color: var(--strong); }
+.lp-snow .dot { margin-right: 3px; }
+
+/* Snow by day: one strip per month on phones */
+@media (max-width: 600px) {
+  .cal { grid-template-columns: 1fr; gap: 10px; }
+  .cal-g { grid-template-columns: repeat(31, 1fr); gap: 2px; }
+  .cal-g b, .cal-g .cal-pad { display: none; }
+  .cal-d { font-size: 0; line-height: 0; height: 16px; border-radius: 2px; }
+  .cal-h { margin-bottom: 3px; }
+  .cal-d.b0 { background: var(--line); }
+}
+
+/* Season chart on phones: names on the lines, other stations faded */
+.season-svg .end-labels { display: none; }
+@media (max-width: 600px) {
+  .season-svg .end-labels { display: inline; }
+  .season-svg .end-l { font: 700 11px var(--cond); letter-spacing: .02em; fill: var(--strong); paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+  .season-svg .end-l.s-tower { fill: var(--blue); stroke: var(--bg); }
+  .season-svg .end-l.s-rabbit, .season-svg .end-l.s-dry { fill: var(--muted); stroke: var(--bg); }
+  .season-svg .line.s-rabbit, .season-svg .line.s-dry { opacity: .55; }
+  .season-svg .ridge.s-rabbit, .season-svg .ridge.s-dry { opacity: .5; }
+  .chart-legend .lg-line { display: none; }
+}
+
+/* Snow outlook ruler */
+.odds-ruler { max-width: 720px; }
+.odds-ruler .base { stroke: var(--muted); stroke-width: 1; }
+.odds-ruler .tk { stroke: var(--muted); stroke-width: 1; }
+.odds-ruler .tk.sm { opacity: .6; }
+.odds-ruler .tl { font: 700 20px var(--cond); fill: var(--muted); }
+.odds-ruler .base, .odds-ruler .tk { stroke-width: 1.6; }
+.odds-ruler .rng { fill: #7fa9d6; }
+.odds-ruler .mdot { fill: var(--card); stroke: var(--ink-2); stroke-width: 1.5; }
+.chips { display: block; margin: 10px 0 6px; }
+.chips-k { display: block; margin: 0 0 6px; font: 600 .9rem var(--cond); text-transform: none; letter-spacing: .01em; color: var(--muted); }
+.chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 420px; }
+.chip-row .chip { justify-content: center; padding: 5px 6px; background: var(--card); border: 1px solid var(--line); }
+.chip-row .chip.mid { background: var(--ice-2); border-color: transparent; }
+.chip-row .chip.hi { background: var(--blue-solid); border-color: transparent; }

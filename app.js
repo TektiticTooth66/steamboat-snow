@@ -865,6 +865,9 @@ function renderSeason(ctx) {
     return `<path class="ridge ${s.cls}" fill="url(#g-${s.cls})" d="${monoPath(pts)} L${lastP[0].toFixed(1)},${Y(0)} L${pts[0][0].toFixed(1)},${Y(0)} Z"/>`;
   }).join("");
   const paths = areas + ridges.map(({ s, pts }) => `<path class="line ${s.cls}" d="${monoPath(pts)}"/>`).join("");
+  const ends = ridges.map(({ s, pts }) => ({ s, x: pts[pts.length - 1][0], y: pts[pts.length - 1][1] })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  const endLabels = `<g class="end-labels">${ends.map((e) => `<text class="end-l ${e.s.cls}" x="${(e.x - 22).toFixed(1)}" y="${(e.y + 4).toFixed(1)}" text-anchor="end">${esc(e.s.label.replace(/ [\d,]+ ft$/, ""))}</text>`).join("")}</g>`;
   let ghostS = "", ghostNote = "";
   if (ghost.length > 1) {
     const gp = monoPath(ghost.map(([t, v]) => [X(t), Y(v)]));
@@ -887,9 +890,9 @@ function renderSeason(ctx) {
   }
   const dots = resort.map((x) => `<circle class="rdot" cx="${X(day(x.date)).toFixed(1)}" cy="${Y(x.summit_base_in).toFixed(1)}" r="3.2"><title>${esc(x.date)}: resort summit base ${x.summit_base_in}"</title></circle>`).join("");
   $("season").innerHTML = `${ghostNote}<svg viewBox="0 0 ${W} ${H}" class="season-svg" role="img" aria-label="Snow depth this season at three SNOTEL stations and the resort summit.">
-      <defs>${grads}</defs><g class="grid">${grid.join("")}${months.join("")}</g>${ghostS}${paths}${dots}${skierS}</svg>
-    <div class="chart-legend">${series.map((s) => `<span><i class="sw ${s.cls}"></i>${esc(s.label)}</span>`).join("")}
-      ${ghost.length > 1 ? `<span><i class="sw ghost-sw"></i>Tower last season, same dates</span>` : ""}
+      <defs>${grads}</defs><g class="grid">${grid.join("")}${months.join("")}</g>${ghostS}${paths}${dots}${skierS}${endLabels}</svg>
+    <div class="chart-legend">${series.map((s) => `<span class="lg-line"><i class="sw ${s.cls}"></i>${esc(s.label)}</span>`).join("")}
+      ${ghost.length > 1 ? `<span class="lg-line"><i class="sw ghost-sw"></i>Tower last season, same dates</span>` : ""}
       ${resort.length ? `<span><i class="sw rdot-sw"></i>Resort summit base (from ${esc(resort[0].date)})</span>` : ""}</div>
     ${snowCalendar(h)}
     ${sweBars(h)}`;
@@ -1049,7 +1052,7 @@ function renderLadder(ctx) {
   }).join("");
   const el = $("ladder");
   const showTable = el.classList.contains("show-table");
-  el.innerHTML = `<div class="lad-svgwrap">${ladderSvg(ctx)}</div>
+  el.innerHTML = `<div class="lad-svgwrap">${ladderSvg(ctx)}</div><div class="lad-phone">${ladderPhone(ctx)}</div>
     <button type="button" class="lad-toggle">${showTable ? "Show the mountain view" : "Show as a table, with sources"}</button>
     <div class="lad-table"><div class="lad-head"><div>Place</div><div>Now</div><div>Last 24 hr</div><div>Snow depth</div><div>Next 24 hr</div><div>Next 72 hr</div></div>${rows}</div>`;
   el.querySelector(".lad-toggle").onclick = () => { el.classList.toggle("show-table"); renderLadder(ctx); };
@@ -1514,19 +1517,23 @@ function renderOdds(ctx) {
   const b = ctx.blend && ctx.blend.summit;
   if (!b) { $("odds").innerHTML = `<p class="dry-line">Snow odds unavailable right now.</p>`; return; }
   const x = b.next72;
-  const top = Math.max(2, x.p90 * 1.15, ...b.models.map((m) => m.p50 * 1.15));
-  const X = (v) => 8 + (v / top) * 584;
-  const chips = [1, 3, 6, 12].map((t) => { const p = Math.round(x.prob(t) * 100); return `<div class="chip ${p >= 60 ? "hi" : p >= 30 ? "mid" : ""}"><b>${p}%</b><span>${t}"+</span></div>`; }).join("");
+  const raw = Math.max(2, x.p90 * 1.15, ...b.models.map((m) => m.p50 * 1.15));
+  const step = raw > 24 ? 6 : raw > 12 ? 3 : raw > 6 ? 2 : 1;
+  const top = Math.ceil(raw / step) * step;
+  const L = 16, R = 584, X = (v) => L + (v / top) * (R - L), base = 62;
+  const ticks = [];
+  for (let v = 0; v <= top; v += step) ticks.push(`<line class="tk" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${base}" y2="${base + 10}"/><text class="tl" x="${X(v).toFixed(1)}" y="${base + 32}" text-anchor="middle">${v}"</text>`);
+  for (let v = step / 2; v < top && step > 1; v += step) ticks.push(`<line class="tk sm" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${base}" y2="${base + 6}"/>`);
+  if (step === 1) for (let v = 0.5; v < top; v += 1) ticks.push(`<line class="tk sm" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${base}" y2="${base + 6}"/>`);
+  const chips = [1, 3, 6, 12].map((t) => { const p = Math.round(x.prob(t) * 100); return `<div class="chip ${p >= 60 ? "hi" : p >= 30 ? "mid" : ""}"><span>${t}"+</span><b>${p}%</b></div>`; }).join("");
   $("odds").innerHTML = `<p class="odds-line">${outlookSentence(b, "summit")}</p>
-    <svg viewBox="0 0 600 64" class="odds-bar" role="img" aria-label="Likely range ${r0(x.p10)} to ${r0(x.p90)} inches, most likely ${r0(x.p50)}">
-      <line class="trk" x1="8" x2="592" y1="40" y2="40"/>
-      <rect class="rng" x="${X(x.p10)}" y="34" width="${Math.max(3, X(x.p90) - X(x.p10))}" height="12" rx="6"/>
-      ${b.models.map((m) => `<circle class="mdot" cx="${X(m.p50).toFixed(1)}" cy="40" r="3"><title>${esc(m.name)}: about ${r0(m.p50)}"</title></circle>`).join("")}
-      ${skier(X(x.p50), 33, 1.25)}
-      <text class="lbl" x="${X(x.p10)}" y="60" text-anchor="middle">${r0(x.p10)}"</text>
-      <text class="lbl" x="${X(x.p90)}" y="60" text-anchor="middle">${r0(x.p90)}"</text>
+    <svg viewBox="0 0 600 100" class="odds-bar odds-ruler" role="img" aria-label="Next 72 hours at the summit: likely ${r0(x.p10)} to ${r0(x.p90)} inches, most likely ${r0(x.p50)}">
+      <line class="base" x1="${L}" x2="${R}" y1="${base}" y2="${base}"/>${ticks.join("")}
+      <rect class="rng" x="${X(x.p10).toFixed(1)}" y="${base - 16}" width="${Math.max(6, X(x.p90) - X(x.p10)).toFixed(1)}" height="13" rx="6.5"><title>Likely range ${r0(x.p10)} to ${r0(x.p90)} inches</title></rect>
+      ${b.models.map((m) => `<circle class="mdot" cx="${X(m.p50).toFixed(1)}" cy="${base - 9.5}" r="4.5"><title>${esc(m.name)}: about ${r0(m.p50)}"</title></circle>`).join("")}
+      ${skier(X(x.p50), base - 19, 1.9)}
     </svg>
-    <div class="chips"><span class="chips-k">Chance of at least</span>${chips}</div>
+    <div class="chips"><span class="chips-k">Chance of at least</span><div class="chip-row">${chips}</div></div>
     <p class="models-line">${b.models.map((m) => `<span>${esc(m.name)} <b>${r0(m.p50)}"</b></span>`).join("")}</p>`;
 }
 
@@ -1811,6 +1818,36 @@ function zoneVals(z, ctx) {
     if (s) { past = s.snow_depth_change_24h_in; depth = s.snow_depth_in; }
   }
   return { temp, wind, past, depth, n24: om ? om.next24 : null, n72: om ? om.next72 : null, code: om ? om.current.weather_code : null };
+}
+
+// Phones: a tall ladder. A narrow mountain on the left, town at the bottom and the summit at the top,
+// each place pinned at its real elevation with a leader to its row.
+function ladderPhone(ctx) {
+  const zones = CONFIG.zones.slice().sort((a, b) => b.elevFt - a.elevFt);
+  const RH = 74, H = zones.length * RH, W = 78, lo = 6500, hi = 10700, pad = 10;
+  const Y = (e) => pad + ((hi - e) / (hi - lo)) * (H - 2 * pad);
+  const left = [[0, 6650], [10, 6900], [22, 8000], [32, 9029], [44, 10315], [50, 10568]];
+  const slopeX = (e) => { for (let k = 1; k < left.length; k++) { const [x0, e0] = left[k - 1], [x1, e1] = left[k]; if (e <= e1) return x0 + ((e - e0) / (e1 - e0)) * (x1 - x0); } return 50; };
+  const ridge = [[0, H], ...left.map(([x, e]) => [x, Y(e)]), [57, Y(10220)], [64, Y(9390)], [70, Y(9470)], [W, Y(9050)], [W, H]];
+  const path = `M${ridge.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L")} Z`;
+  const pins = zones.map((z, i) => {
+    const x = z.id === "rabbit_ears" ? 64 : slopeX(z.elevFt), y = Y(z.elevFt), cy = i * RH + RH / 2;
+    return `<path class="lp-lead" d="M${x.toFixed(1)},${y.toFixed(1)} C${(x + 14).toFixed(1)},${y.toFixed(1)} ${(W - 14).toFixed(1)},${cy} ${W},${cy}"/><circle class="lp-pin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
+  }).join("");
+  const rows = zones.map((z) => {
+    const v = zoneVals(z, ctx);
+    const measured = !!(z.resortKey || z.snotelZone);
+    const pastTxt = isNum(v.past) ? `${z.snotelZone && v.past > 0 ? "+" : ""}${roundIn(v.past, 0)}"` : "–";
+    return `<div class="lp-row">
+      <div class="lp-name"><b>${esc(z.name.replace(/ area$/i, ""))}</b> <span>${fmtNum(z.elevFt)} ft</span></div>
+      <div class="lp-now">${icon(wmo(v.code)[1], "ic wx")}<b>${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</b><span>${esc(v.wind.trim())}</span></div>
+      <div class="lp-snow"><span>${measured ? M : F}24 hr <b>${pastTxt}</b></span><span>${isNum(v.depth) ? `${M}Depth <b>${roundIn(v.depth, 0)}"</b>` : ""}</span><span>${F}Next 72 hr <b>${isNum(v.n72) ? fmtIn(v.n72) : "–"}</b></span></div>
+    </div>`;
+  }).join("");
+  return `<svg class="lp-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
+      <defs><linearGradient id="lp-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ls1"/><stop offset=".5" class="ls2"/><stop offset="1" class="ls3"/></linearGradient></defs>
+      <path class="lp-mtn" d="${path}" fill="url(#lp-snow)"/>${pins}</svg>
+    <div class="lp-rows" role="list" aria-label="Conditions at each elevation, highest first">${rows}</div>`;
 }
 
 function ladderSvg(ctx) {
