@@ -42,35 +42,35 @@
     "report_text": "Our Mid mountain base is 35 inches, the temperature is 28 degrees, the winds are 3 miles per hour from the W, with partly cloudy skies. The Summit base is 50 inches, the temperature is 21 degrees, the winds are 5 miles per hour from the W, with partly cloudy skies. The base temperature is 24 degrees. We will be skiing and riding on 16 lifts,44 runs, and 617 acres on PP/MM snow. Tonight, December 19th, Santa Saddles Up at Steamboat Resort! Watch Santa ride in on horseback at 1:00 PM, then grab photos with Santa and his horses, free hot chocolate, and stay for a dazzling 5:30 PM drone show with surprise visits from the PAW Patrol pups. It's all free, so bring the whole family.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-19T10:13:46-07:00",
-        "temp_f": 28,
-        "wind_chill_f": 28,
+        "observed_at": "2026-12-19T12:52:46-07:00",
+        "temp_f": 39,
+        "wind_chill_f": 39,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
-        "skies": "Cloudy",
+        "skies": "Partly Cloudy",
         "high_f": 29,
         "low_f": 26
       },
       "mid_mountain": {
-        "observed_at": "2026-12-19T10:13:46-07:00",
+        "observed_at": "2026-12-19T12:52:46-07:00",
         "temp_f": 31,
-        "wind_chill_f": 25,
-        "wind_mph": 6,
+        "wind_chill_f": 26,
+        "wind_mph": 5,
         "gust_mph": null,
-        "wind_dir": "WSW",
-        "skies": "Cloudy",
+        "wind_dir": "NNW",
+        "skies": "Partly Cloudy",
         "high_f": 29,
         "low_f": 26
       },
       "summit": {
-        "observed_at": "2026-12-19T10:13:46-07:00",
-        "temp_f": 22,
-        "wind_chill_f": 7,
-        "wind_mph": 19,
-        "gust_mph": 27,
-        "wind_dir": "WSW",
-        "skies": "Cloudy",
+        "observed_at": "2026-12-19T12:52:46-07:00",
+        "temp_f": 24,
+        "wind_chill_f": 10,
+        "wind_mph": 18,
+        "gust_mph": 26,
+        "wind_dir": "W",
+        "skies": "Mostly Cloudy",
         "high_f": 29,
         "low_f": 26
       }
@@ -335,7 +335,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-19T10:16-07:00"
+    "lifts_checked_at": "2026-12-19T12:58-07:00"
   },
   "snotel": [
     {
