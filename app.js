@@ -1820,34 +1820,58 @@ function zoneVals(z, ctx) {
   return { temp, wind, past, depth, n24: om ? om.next24 : null, n72: om ? om.next72 : null, code: om ? om.current.weather_code : null };
 }
 
-// Phones: a tall ladder. A narrow mountain on the left, town at the bottom and the summit at the top,
-// each place pinned at its real elevation with a leader to its row.
+// Phones: a ladder, highest first. A rail runs down the left with a pin per place; each row has
+// the place, its elevation, temperature and wind, then 24-hour snow, depth and the next 72 hours.
 function ladderPhone(ctx) {
   const zones = CONFIG.zones.slice().sort((a, b) => b.elevFt - a.elevFt);
-  const RH = 74, H = zones.length * RH, W = 78, lo = 6500, hi = 10700, pad = 10;
-  const Y = (e) => pad + ((hi - e) / (hi - lo)) * (H - 2 * pad);
-  const left = [[0, 6650], [10, 6900], [22, 8000], [32, 9029], [44, 10315], [50, 10568]];
-  const slopeX = (e) => { for (let k = 1; k < left.length; k++) { const [x0, e0] = left[k - 1], [x1, e1] = left[k]; if (e <= e1) return x0 + ((e - e0) / (e1 - e0)) * (x1 - x0); } return 50; };
-  const ridge = [[0, H], ...left.map(([x, e]) => [x, Y(e)]), [57, Y(10220)], [64, Y(9390)], [70, Y(9470)], [W, Y(9050)], [W, H]];
-  const path = `M${ridge.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L")} Z`;
-  const pins = zones.map((z, i) => {
-    const x = z.id === "rabbit_ears" ? 64 : slopeX(z.elevFt), y = Y(z.elevFt), cy = i * RH + RH / 2;
-    return `<path class="lp-lead" d="M${x.toFixed(1)},${y.toFixed(1)} C${(x + 14).toFixed(1)},${y.toFixed(1)} ${(W - 14).toFixed(1)},${cy} ${W},${cy}"/><circle class="lp-pin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`;
-  }).join("");
   const rows = zones.map((z) => {
     const v = zoneVals(z, ctx);
     const measured = !!(z.resortKey || z.snotelZone);
     const pastTxt = isNum(v.past) ? `${z.snotelZone && v.past > 0 ? "+" : ""}${roundIn(v.past, 0)}"` : "–";
-    return `<div class="lp-row">
-      <div class="lp-name"><b>${esc(z.name.replace(/ area$/i, ""))}</b> <span>${fmtNum(z.elevFt)} ft</span></div>
-      <div class="lp-now">${icon(wmo(v.code)[1], "ic wx")}<b>${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</b><span>${esc(v.wind.trim())}</span></div>
-      <div class="lp-snow"><span>${measured ? M : F}24 hr <b>${pastTxt}</b></span><span>${isNum(v.depth) ? `${M}Depth <b>${roundIn(v.depth, 0)}"</b>` : ""}</span><span>${F}Next 72 hr <b>${isNum(v.n72) ? fmtIn(v.n72) : "–"}</b></span></div>
+    const stat = (dot, k, val) => `<div class="lp-st"><span class="lp-k">${dot}${k}</span><b>${val}</b></div>`;
+    return `<div class="lp-row" role="listitem">
+      <div class="lp-top">
+        <div class="lp-name"><b>${esc(z.name.replace(/ area$/i, ""))}</b><span>${fmtNum(z.elevFt)} ft</span></div>
+        <div class="lp-now">${icon(wmo(v.code)[1], "ic wx")}<b>${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</b><span>${esc(v.wind.trim())}</span></div>
+      </div>
+      <div class="lp-stats">
+        ${stat(measured ? M : F, "Last 24 hr", pastTxt)}
+        ${stat(isNum(v.depth) ? M : "", "Depth", isNum(v.depth) ? `${roundIn(v.depth, 0)}"` : "–")}
+        ${stat(F, "Next 72 hr", isNum(v.n72) ? fmtIn(v.n72) : "–")}
+      </div>
     </div>`;
   }).join("");
-  return `<svg class="lp-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
-      <defs><linearGradient id="lp-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ls1"/><stop offset=".5" class="ls2"/><stop offset="1" class="ls3"/></linearGradient></defs>
-      <path class="lp-mtn" d="${path}" fill="url(#lp-snow)"/>${pins}</svg>
-    <div class="lp-rows" role="list" aria-label="Conditions at each elevation, highest first">${rows}</div>`;
+  return `${ladderPhoneMtn(ctx)}<div class="lp" role="list" aria-label="Conditions at each elevation, highest first">${rows}</div>`;
+}
+
+// The phone mountain: the same side view as desktop, drawn wide and short, with a pin and name per place.
+function ladderPhoneMtn(ctx) {
+  const W = 360, H = 190;
+  const Y = (e) => H - 8 - (e - 6400) * 0.037;
+  const sx = (x) => (x / 760) * W;
+  const front = [[0, 6600], [40, 6700], [120, 6780], [205, 6900], [260, 7500], [300, 8250], [350, 9029], [410, 9550], [460, 10050], [490, 10315], [525, 10568], [565, 10250], [610, 9500], [650, 8700], [700, 8000], [760, 7600]];
+  const back = [[430, 8200], [520, 8700], [600, 9050], [680, 9390], [730, 9250], [760, 9050]];
+  const toPts = (a) => a.map(([x, e]) => [sx(x), Y(e)]);
+  const area = (a) => `${smoothPath(toPts(a))} L${W},${H} L0,${H} Z`;
+  const slots = { town: { x: 40, lx: 4, a: "start" }, base: { x: 205, lx: 0, a: "middle" }, mid_mountain: { x: 350, lx: 0, a: "middle" }, summit: { x: 490, lx: 0, a: "middle" }, rabbit_ears: { x: 680, lx: 0, a: "middle" } };
+  const short = { town: "Town", base: "Base", mid_mountain: "Mid", summit: "Summit", rabbit_ears: "Rabbit Ears" };
+  const pins = CONFIG.zones.filter((z) => slots[z.id]).map((z) => {
+    const sl = slots[z.id], x = sx(sl.x), y = Y(z.elevFt);
+    const v = zoneVals(z, ctx);
+    const ly = y - 26;
+    return `<g class="pm">
+      <line class="pm-stem" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${(ly + 6).toFixed(1)}" y2="${(y - 5).toFixed(1)}"/>
+      <circle class="pm-pin" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/>
+      <text class="pm-name" x="${(x + sl.lx).toFixed(1)}" y="${(ly - 10).toFixed(1)}" text-anchor="${sl.a}">${short[z.id]}</text>
+      <text class="pm-temp" x="${(x + sl.lx).toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="${sl.a}">${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</text>
+    </g>`;
+  }).join("");
+  return `<svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the mountain with town, base, mid-mountain, summit and Rabbit Ears Pass pinned at their elevations.">
+    <defs><linearGradient id="pm-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ls1"/><stop offset=".55" class="ls2"/><stop offset="1" class="ls3"/></linearGradient></defs>
+    <path class="lad-back pm-back" d="${area(back)}"/>
+    <path class="lad-front pm-front" d="${area(front)}" fill="url(#pm-snow)"/>
+    ${pins}
+  </svg>`;
 }
 
 function ladderSvg(ctx) {

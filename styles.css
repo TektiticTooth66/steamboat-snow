@@ -1011,3 +1011,45 @@ html[data-theme="dark"] .lp-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="d
 .chip-row .chip { justify-content: center; padding: 5px 6px; background: var(--card); border: 1px solid var(--line); }
 .chip-row .chip.mid { background: var(--ice-2); border-color: transparent; }
 .chip-row .chip.hi { background: var(--blue-solid); border-color: transparent; }
+
+.lp-svg .lp-axis { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.lp-svg .lp-tick { stroke: var(--muted); stroke-width: 1.2; }
+.lp-svg .lp-tl { font: 600 10px var(--cond); fill: var(--muted); letter-spacing: .02em; }
+
+/* Elevation ladder on phones, v2: rail + rows */
+@media (max-width: 700px) { .ladder:not(.show-table) .lad-phone { display: block; } }
+.lp { position: relative; padding-left: 30px; }
+.lp-rail { position: absolute; left: 8px; top: 34px; bottom: 34px; width: 6px; border-radius: 3px;
+  background: linear-gradient(180deg, #ffffff 0%, #c6d8eb 35%, #6d8db2 75%, #3f5e84 100%); box-shadow: inset 0 0 0 1px rgba(13,31,51,.12); }
+.lp-row { position: relative; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.lp-row:last-child { border-bottom: 0; }
+.lp-row::before { content: ""; position: absolute; left: -27px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--patrol); box-shadow: 0 0 0 3px var(--bg); }
+.lp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lp-name { display: flex; flex-direction: column; min-width: 0; }
+.lp-name b { font: 700 1.2rem/1.1 var(--cond); color: var(--strong); }
+.lp-name span { font-size: .78rem; color: var(--muted); }
+.lp-now { display: flex; align-items: center; gap: 6px; flex: none; }
+.lp-now .ic.wx { width: 24px; height: 24px; color: var(--ink-2); }
+.lp-now b { font: 700 1.9rem/1 var(--cond); color: var(--strong); }
+.lp-now span { font-size: .76rem; color: var(--muted); max-width: 4.5em; line-height: 1.15; }
+.lp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.lp-st { background: var(--card); border-radius: 8px; padding: 5px 8px; }
+.lp-k { display: flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--muted); white-space: nowrap; }
+.lp-k .dot { margin: 0; }
+.lp-st b { display: block; font: 700 1.15rem/1.15 var(--cond); color: var(--strong); }
+
+/* Elevation ladder on phones, v3: mountain on top, rows below */
+.lp-rail { display: none; }
+.lp { padding-left: 0; }
+.lp .lp-row { display: block; padding: 12px 0; }
+.lp .lp-row::before { content: none; }
+.pm-svg { width: 100%; height: auto; display: block; margin: 0 0 4px; overflow: visible; }
+.pm-svg .pm-back { fill: var(--ridge); opacity: .45; }
+.pm-svg .pm-front { stroke: #7b98bb; stroke-width: 1; }
+.pm-svg .ls1 { stop-color: #ffffff; } .pm-svg .ls2 { stop-color: #c6d8eb; } .pm-svg .ls3 { stop-color: #6d8db2; }
+html[data-theme="dark"] .pm-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="dark"] .pm-svg .ls2 { stop-color: #4d6f99; } html[data-theme="dark"] .pm-svg .ls3 { stop-color: #1d3a5c; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .pm-svg .ls1 { stop-color: #dfe9f4; } html:not([data-theme="light"]) .pm-svg .ls2 { stop-color: #4d6f99; } html:not([data-theme="light"]) .pm-svg .ls3 { stop-color: #1d3a5c; } }
+.pm-svg .pm-pin { fill: var(--patrol); stroke: #fff; stroke-width: 2; }
+.pm-svg .pm-stem { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.pm-svg .pm-name { font: 700 10.5px var(--cond); fill: var(--muted); letter-spacing: .03em; }
+.pm-svg .pm-temp { font: 700 15px var(--cond); fill: var(--strong); }
