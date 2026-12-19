@@ -417,20 +417,20 @@ function renderNow(ctx) {
   const t = (label, value, sub, src) => `<div class="now-tile"><div class="nt-k">${label}</div><div class="nt-v">${value}</div><div class="nt-s">${sub || "&nbsp;"}</div><div class="nt-src">${src}</div></div>`;
   const tiles = [];
   if (r) {
-    tiles.push(t("New snow 24 hr · summit", inch(r.summit.new_24h_in), `Mid-mountain ${fmtIn(r.mid_mountain.new_24h_in, 0)}`, `${M} Resort stake${old}`));
-    tiles.push(t("Base depth · summit", inch(r.summit.base_depth_in), `Mid-mountain ${fmtIn(r.mid_mountain.base_depth_in, 0)}`, `${M} Resort report${old}`));
+    tiles.push(t("Summit new snow, 24 hr", inch(r.summit.new_24h_in), `Mid-mountain ${fmtIn(r.mid_mountain.new_24h_in, 0)}`, `${M} Resort stake${old}`));
+    tiles.push(t("Summit base depth", inch(r.summit.base_depth_in), `Mid-mountain ${fmtIn(r.mid_mountain.base_depth_in, 0)}`, `${M} Resort report${old}`));
   } else {
     tiles.push(`<div class="now-tile wide"><div class="nt-k">Resort report</div><div class="nt-s">${esc(ctx.daily.status || "Not available right now.")}</div></div>`);
   }
   // Summit weather: resort station, else NWS Storm Peak Lab, else model.
   const ws = resortWeather(r, "summit"), ob = ctx.obs.summit, om = ctx.om.summit;
   if (ws) {
-    tiles.push(t("Summit now", `${fmtF(ws.temp_f)}<small>F</small>`, `${esc(ws.skies || "")}${isNum(ws.wind_mph) ? ` · ${esc(ws.wind_dir || "")} ${ws.wind_mph}${isNum(ws.gust_mph) ? `–${ws.gust_mph}` : ""} mph` : ""}`, `${M} Resort weather station`));
+    tiles.push(t("Summit now", `${fmtF(ws.temp_f)}<small>F</small>`, `${esc(ws.skies || "")}${isNum(ws.wind_mph) ? `${ws.skies ? ", " : ""}${esc(ws.wind_dir || "")} ${ws.wind_mph}${isNum(ws.gust_mph) ? `–${ws.gust_mph}` : ""} mph` : ""}`, `${M} Resort weather station`));
   } else if (ob && isNum(ob.tempF)) {
     tiles.push(t("Summit now", `${fmtF(ob.tempF)}<small>F</small>`, isNum(ob.windMph) ? `Wind ${Math.round(ob.windMph)}${isNum(ob.gustMph) ? `–${Math.round(ob.gustMph)}` : ""} mph` : "", `${M} NWS, Storm Peak Lab`));
   } else if (om) {
     const c = om.current;
-    tiles.push(t("Summit now", `${fmtF(c.temperature_2m)}<small>F</small>`, `${esc(wmo(c.weather_code)[0])} · wind ${Math.round(c.wind_speed_10m)} mph`, `${F} Forecast model`));
+    tiles.push(t("Summit now", `${fmtF(c.temperature_2m)}<small>F</small>`, `${esc(wmo(c.weather_code)[0])}, wind ${Math.round(c.wind_speed_10m)} mph`, `${F} Forecast model`));
   }
   if (r && r.conditions) {
     tiles.push(t("Surface", `<span class="nt-text">${esc(r.conditions)}</span>`, isNum(r.groomed_trails) ? `${r.groomed_trails} runs groomed` : "", `${M} Resort report${old}`));
@@ -652,7 +652,7 @@ function stakeZoom(z, label, past) {
       ${isNum(v) && v > 0 ? `<path class="z-snow" d="M20,${H - B} L20,${(Y(v) + 3).toFixed(1)} Q40,${(Y(v) - 2).toFixed(1)} 70,${Y(v).toFixed(1)} T120,${(Y(v) + 2).toFixed(1)} L120,${H - B} Z"/>
       <line class="z-line" x1="62" x2="126" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/>` : ""}
       <text class="z-v" x="124" y="${(Math.max(T + 14, Y(v || 0) - 8)).toFixed(1)}" text-anchor="end">${isNum(v) ? `${v}"` : "–"}</text>
-    </svg><div class="zc-s">${past ? "New snow that day" : "New snow, 24 hr · resort stake"}</div></div>`;
+    </svg><div class="zc-s">${past ? "New snow that day" : "New snow in 24 hr, resort stake"}</div></div>`;
 }
 
 // History for the time slider: resort numbers where the job logged them, else Tower SNOTEL depth scaled to today's resort bases.
@@ -744,7 +744,7 @@ function renderSnowpack(ctx) {
   info.onclick = (e) => { if (e.target.closest(".mi-x")) info.hidden = true; };
 
   // Stake close-ups
-  const zoom = (rr, past) => { $("stake-zoom").innerHTML = MTN.stakes.slice().reverse().map((st) => stakeZoom(rr && rr[st.key], `${st.label} stake · ${fmtNum(st.elev)} ft`, past)).join(""); };
+  const zoom = (rr, past) => { $("stake-zoom").innerHTML = MTN.stakes.slice().reverse().map((st) => stakeZoom(rr && rr[st.key], `${st.label} stake, ${fmtNum(st.elev)} ft`, past)).join(""); };
   zoom(r, false);
   const pm = $("pack-more");
   if (pm && !pm.dataset.touched) {
@@ -924,7 +924,7 @@ function snowCalendar(h) {
   const big = vals.reduce((a, b) => (b.v > a.v ? b : a), vals[0]);
   const six = vals.filter((x) => x.v >= 6).length;
   return `<h4 class="sub-h">Snow by day</h4>
-    <p class="cal-sum"><b>${six}</b> days with 6" or more · biggest day <b>${roundIn(big.v, 0)}"</b> on ${esc(new Date(`${big.k}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</p>
+    <p class="cal-sum"><b>${six}</b> days with 6" or more. Biggest day <b>${roundIn(big.v, 0)}"</b> on ${esc(new Date(`${big.k}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }))}</p>
     <div class="cal">${months.join("")}</div>
     <div class="chart-legend cal-legend"><span><i class="cal-key b1"></i>&lt;1"</span><span><i class="cal-key b2"></i>1–3"</span><span><i class="cal-key b3"></i>3–6"</span><span><i class="cal-key b4"></i>6–10"</span><span><i class="cal-key b5"></i>10"+</span><span><i class="cal-key b3 src-s"></i>Tower SNOTEL depth gain (before resort data)</span></div>`;
 }
@@ -992,9 +992,9 @@ function renderLifts(ctx) {
       <div class="run-v">${open}<small>/${total}</small></div></div>`;
   }).join("");
   const groomed = r.groomed_runs || [];
-  $("runs").innerHTML = `<div class="big-count">${frac(r.trails_open, r.trails_total)}<span>runs open${isNum(r.open_terrain_acres) ? ` · ${fmtNum(r.open_terrain_acres)} of ${fmtNum(r.total_terrain_acres)} acres` : ""}</span></div>
+  $("runs").innerHTML = `<div class="big-count">${frac(r.trails_open, r.trails_total)}<span>runs open${isNum(r.open_terrain_acres) ? `, ${fmtNum(r.open_terrain_acres)} of ${fmtNum(r.total_terrain_acres)} acres` : ""}</span></div>
     ${levels}
-    ${groomed.length ? `<details class="groomed"><summary>${groomed.length} groomed runs open today</summary><p>${groomed.map(esc).join(" · ")}</p></details>` : ""}
+    ${groomed.length ? `<details class="groomed"><summary>${groomed.length} groomed runs open today</summary><p>${groomed.map(esc).join(", ")}</p></details>` : ""}
     ${isNum(r.night_trails_open) && r.night_trails_open > 0 ? `<p class="note">Night skiing: ${r.night_trails_open} runs lit tonight.</p>` : ""}`;
   $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${r.stale ? " (old, feed was down)" : ""}`;
 }
@@ -1038,7 +1038,7 @@ function renderLadder(ctx) {
     const n72 = om ? om.next72 : null;
     const flags = (d && d.cross_check && d.cross_check.flags || []).filter((f) => f.zone === z.id);
     return `<div class="lad-row">
-      <div class="lad-place"><b>${esc(z.name)}</b><span>${fmtNum(z.elevFt)} ft · ${esc(z.where)}</span></div>
+      <div class="lad-place"><b>${esc(z.name)}</b><span>${fmtNum(z.elevFt)} ft, ${esc(z.where)}</span></div>
       <div class="lad-now" title="${esc(now.src)}">${now.dot}${now.html}</div>
       <div class="lad-c" data-k="Last 24 hr" title="${esc(past.src)}">${past.dot}${past.v}</div>
       <div class="lad-c" data-k="Snow depth" title="${esc(depth.src)}">${depth.dot}${depth.v}</div>
@@ -1082,7 +1082,7 @@ function renderWeek(ctx) {
         <span class="dtemps"><b>${fmtF(d.temperature_2m_max[i])}</b> ${fmtF(d.temperature_2m_min[i])}</span>
         ${bd ? dayRange(bd, wtop) : `<span class="dsnow-bar"><i style="height:${isNum(sn) ? Math.min(100, (sn / top) * 100) : 0}%"></i></span>
         <span class="dsnow ${sn > 0.05 ? "" : "zero"}">${sn > 0.05 ? fmtIn(sn) : "0\""}</span>`}
-        <span class="dbase"><span>Base</span> ${isNum(baseSn) ? `${r0(baseSn)}"` : "–"}${isNum(baseHi) ? ` · ${fmtF(baseHi)}` : ""}</span>
+        <span class="dbase"><span>Base</span> ${isNum(baseSn) ? `${r0(baseSn)}"` : "–"}${isNum(baseHi) ? `, ${fmtF(baseHi)}` : ""}</span>
       </button>`;
   }).join("");
   $("week").innerHTML = `<div class="week-zone"><div class="week-k">Summit ${fmtNum(z.elevFt)} ft, base area ${fmtNum(zb ? zb.elevFt : 6900)} ft on the bottom line</div><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
@@ -1096,7 +1096,7 @@ function renderWeek(ctx) {
       const z = CONFIG.zones.find((x) => x.id === b.dataset.zone);
       const t = ctx.om[b.dataset.zone].daily.time[+b.dataset.i];
       panel.hidden = true;
-      openSheet(`${z.name} · ${new Date(`${t}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}`, dayDetail(ctx, b.dataset.zone, +b.dataset.i));
+      openSheet(`${z.name}, ${new Date(`${t}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}`, dayDetail(ctx, b.dataset.zone, +b.dataset.i));
       return;
     }
     if (wasOpen) { panel.hidden = true; return; }
@@ -1147,8 +1147,8 @@ function dayDetail(ctx, zoneId, i) {
   const stat = (k, v, s) => `<div class="dd-stat"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
   const stats = [
     stat("High / low", `${fmtF(d.temperature_2m_max[i])} / ${fmtF(d.temperature_2m_min[i])}`, isNum(d.apparent_temperature_min[i]) ? `Feels like ${fmtF(d.apparent_temperature_min[i])} at the coldest` : ""),
-    stat("Snow", fmtIn(d.snowfall_sum[i]), `${fmtIn(liftSnow)} during lift hours · ${fmtIn(nightSnow)} before 9 a.m.`),
-    stat("Peak gust", fmtMph(gMax), `${isNum(gAt) ? `Around ${hourLabel(gAt)}` : ""}${liftG >= 40 ? " · wind holds possible" : liftG >= 30 ? " · breezy on lifts" : ""}`),
+    stat("Snow", fmtIn(d.snowfall_sum[i]), `${fmtIn(liftSnow)} during lift hours, ${fmtIn(nightSnow)} before 9 a.m.`),
+    stat("Peak gust", fmtMph(gMax), `${isNum(gAt) ? `Around ${hourLabel(gAt)}` : ""}${liftG >= 40 ? ", wind holds possible" : liftG >= 30 ? ", breezy on lifts" : ""}`),
     stat("Wind", `${compass(d.wind_direction_10m_dominant[i])} ${fmtMph(d.wind_speed_10m_max[i])}`, "Strongest sustained wind"),
     stat("Freezing level", !flv.length ? "–" : Math.min(...flv) < 1000 ? `Under ${fmtFt(Math.max(...flv))}` : `${fmtFt(Math.min(...flv)).replace(" ft", "")}–${fmtFt(Math.max(...flv))}`, flv.length && Math.max(...flv) < z.elevFt ? "Below this spot all day" : flv.length ? "Above this level, rain is possible" : ""),
     stat("Sky", isNum(avgCloud) ? `${avgCloud}% cloud` : "–", `${isNum(d.precipitation_hours[i]) ? `${d.precipitation_hours[i]} hr with precipitation` : ""}`),
@@ -1182,7 +1182,7 @@ function dayDetail(ctx, zoneId, i) {
   const nwsHtml = nws.length ? `<div class="dd-nws"><h4>National Weather Service, town</h4>${nws.map((p) => `<p><b>${esc(p.name)}:</b> ${esc(p.detailedForecast)}</p>`).join("")}</div>` : "";
   const bd = ctx.blend && ctx.blend[zoneId] && ctx.blend[zoneId].daily[date];
   const oddsLine = bd ? `<p class="dd-odds"><b>Likely range:</b> ${bd.p90 < 0.5 ? "little or no snow" : `${r0(bd.p10)} to ${r0(bd.p90)} inches, most likely about ${r0(bd.p50)}`}. Chance of 1"+: ${Math.round(bd.prob(1) * 100)}%, 3"+: ${Math.round(bd.prob(3) * 100)}%, 6"+: ${Math.round(bd.prob(6) * 100)}%. The numbers below are the single best-guess forecast.</p>` : "";
-  return `<div class="dd-head"><h4>${esc(title)} · ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast model, Open-Meteo</span></div>${oddsLine}
+  return `<div class="dd-head"><h4>${esc(title)}, ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast model, Open-Meteo</span></div>${oddsLine}
     <div class="dd-stats">${stats}</div>${chart}${table}${nwsHtml}`;
 }
 
@@ -1199,19 +1199,22 @@ function freezeNote(om) {
 
 function renderStorm(ctx) {
   const summit = ctx.om.summit, town = ctx.om.town;
-  const tiles = [];
+  const lines = [];
   if (summit) {
     const g = summit.gustMax48, hold = isNum(g) && g >= 40;
-    tiles.push(`<div class="tile ${hold ? "warn" : ""}">${icon("wind")}<div class="k">Peak summit gust, next 48 hr</div><div class="v">${fmtMph(g)}</div>
-      <div class="d">${summit.gustMax48Time ? `Around ${esc(fmtLocal(summit.gustMax48Time))}. ` : ""}${hold ? "Upper lifts may go on wind hold." : "Below typical wind-hold levels (about 40 mph)."}</div>
-      ${isNum(g) && g >= 32 ? (() => { const ex = exposedLifts(ctx.daily.data && ctx.daily.data.resort); return ex.length ? `<div class="holds"><span>${hold ? "Most likely to hold" : "Watch"}:</span>${ex.map((n) => `<i>⚑ ${esc(n)}</i>`).join("")}</div>` : ""; })() : ""}</div>`);
-    tiles.push(`<div class="tile">${icon("thermo")}<div class="k">Freezing level</div><div class="v">${fmtFt(summit.freezeNowFt)}</div><div class="d">${freezeNote(summit)}</div></div>`);
+    lines.push(`<p class="wx-line ${hold ? "warn" : ""}">${F}Summit gusts up to <b>${fmtMph(g)}</b>${summit.gustMax48Time ? ` around ${esc(fmtLocal(summit.gustMax48Time))}` : ""} in the next 48 hours. ${hold ? "Upper lifts may go on wind hold." : "That's below typical wind-hold levels (about 40 mph)."}</p>`);
+    if (isNum(g) && g >= 35) {
+      const ex = exposedLifts(ctx.daily.data && ctx.daily.data.resort);
+      if (ex.length) lines.push(`<p class="wx-holds">${hold ? "Most likely to hold" : "Most exposed to wind"}: ${ex.map(esc).join(", ")}.</p>`);
+    }
+    const fz = isNum(summit.freezeMax48) && summit.freezeMax48 < CONFIG.zones[0].elevFt
+      ? "Below town for the next 48 hours, so everything falls as snow."
+      : `It ranges from ${fmtFt(summit.freezeMin48)} to ${fmtFt(summit.freezeMax48)} over the next 48 hours.`;
+    lines.push(`<p class="wx-line">${F}Freezing level is <b>${fmtFt(summit.freezeNowFt)}</b> now. ${fz}</p>`);
   }
   const g = ctx.nwsGrid48;
-  tiles.push(`<div class="tile">${icon("snow")}<div class="k">Town snow, next 48 hr: two models</div>
-    <div class="v two"><span>${town ? fmtIn(town.next48) : "–"}<small>Open-Meteo</small></span><span>${isNum(g) ? fmtIn(g) : "–"}<small>NWS</small></span></div>
-    <div class="d">${isNum(g) ? "" : "NWS snowfall grid unavailable right now."}</div></div>`);
-  $("storm").innerHTML = tiles.join("");
+  lines.push(`<p class="wx-line">${F}Town snow in the next 48 hours: <b>${town ? fmtIn(town.next48) : "–"}</b> from Open-Meteo, <b>${isNum(g) ? fmtIn(g) : "–"}</b> from the National Weather Service.</p>`);
+  $("storm").innerHTML = lines.join("");
 }
 
 function renderCam(daily) {
@@ -1830,8 +1833,8 @@ function ladderSvg(ctx) {
         <rect class="lc-card" width="128" height="84" rx="9"/>
         <text class="lc-name" x="10" y="17">${esc(z.name.replace(/ Pass$/, "").replace(/ area$/i, "").toUpperCase())}</text><text class="lc-el" x="118" y="17" text-anchor="end">${fmtNum(z.elevFt)} ft</text>
         <text class="lc-temp" x="10" y="46">${isNum(v.temp) ? `${Math.round(v.temp)}°` : "–"}</text><text class="lc-wind" x="58" y="44">${esc(v.wind.trim())}</text>
-        <text class="lc-row" x="10" y="63">24 hr <tspan>${pastTxt}</tspan> · depth <tspan>${isNum(v.depth) ? `${roundIn(v.depth, 0)}"` : "–"}</tspan></text>
-        <text class="lc-row" x="10" y="77">Next 24 <tspan>${isNum(v.n24) ? fmtIn(v.n24) : "–"}</tspan> · 72 <tspan>${isNum(v.n72) ? fmtIn(v.n72) : "–"}</tspan></text>
+        <text class="lc-row" x="10" y="63">24 hr <tspan>${pastTxt}</tspan>   depth <tspan>${isNum(v.depth) ? `${roundIn(v.depth, 0)}"` : "–"}</tspan></text>
+        <text class="lc-row" x="10" y="77">Next 24 hr <tspan>${isNum(v.n24) ? fmtIn(v.n24) : "–"}</tspan>   72 hr <tspan>${isNum(v.n72) ? fmtIn(v.n72) : "–"}</tspan></text>
       </g></g>`;
   }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="lad-svg" role="img" aria-label="Conditions at each elevation, pinned on a side view of the mountain. The table view has the same numbers with sources.">
@@ -2059,7 +2062,7 @@ function renderUpdated(ctx) {
   else if (!d) bits.push("no daily data");
   if (failed) bits.push(`${failed} forecast${failed > 1 ? "s" : ""} unavailable`);
   const el = $("updated");
-  el.textContent = bits.join(" · ");
+  el.textContent = bits.join(". ");
   el.classList.toggle("stale", stale);
   lastCheck = Date.now();
 }
@@ -2174,9 +2177,8 @@ async function renderSeasonCard(ctx) {
   if (!el || !ctx.daily.data || !ctx.daily.data.resort) { if (el) el.innerHTML = ""; return; }
   const cv = await drawSeasonCard(ctx);
   const url = cv.toDataURL("image/png");
-  el.innerHTML = `<h4 class="sub-h">Season card</h4>
-    <img class="sc-img" src="${url}" alt="Season card: this season's snowfall, summit base, biggest day and powder days" width="1200" height="630">
-    <div class="sc-btns"><button type="button" class="sc-share">Share</button><a class="sc-dl" download="steamboat-season.png" href="${url}">Download image</a></div>`;
+  el.innerHTML = `<div class="sc-row"><img class="sc-img" src="${url}" alt="Season card: this season's snowfall, summit base, biggest day and powder days" width="1200" height="630">
+    <div class="sc-btns"><button type="button" class="sc-share">Share the season card</button><a class="sc-dl" download="steamboat-season.png" href="${url}">Download image</a></div></div>`;
   const share = el.querySelector(".sc-share");
   share.onclick = async () => {
     try {
@@ -2227,7 +2229,6 @@ async function main(isRefresh = false) {
 
   if (!isRefresh) {
     setupTheme();
-    setupHeadings();
     setupRefresh();
     setupJump();
     renderCam();

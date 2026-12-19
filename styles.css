@@ -907,3 +907,37 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
   .hero-mtn .mtn-box { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent); }
   .mtn-under .mtn-time { flex-basis: 560px; }
 }
+
+/* ===========================================================================
+   Less template: sections sit on the page, no cards, no icon bubbles
+   =========================================================================== */
+.chapter .panel { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; }
+.chapter .panel { padding-top: 22px; }
+.chapter .panel + .panel { margin-top: 26px; border-top: 1px solid var(--line); }
+.chapter .panel-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 12px; }
+.chapter .panel-head h3 { font-size: 1.55rem; text-transform: none; letter-spacing: 0; gap: 0; }
+.chapter .panel.folded:not(.unfolded) .panel-head { margin-bottom: 0; }
+/* Inner blocks that used a faint tint need to read on the page background */
+.chapter .day, .chapter .resort-words, .chapter .crowd { background: var(--card); }
+.chapter .day.sel { border-color: var(--blue); }
+.chapter .lad-svgwrap { background: none; }
+
+/* Wind and storm: plain lines */
+.wx-line { margin: 0 0 8px; font-size: 1.02rem; max-width: 70ch; }
+.wx-line.warn b { color: var(--warntext); }
+.wx-holds { margin: -2px 0 10px; font-size: .92rem; color: var(--muted); max-width: 70ch; }
+.storm { display: block; }
+
+/* Season card: compact */
+.season-card { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+.sc-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sc-row .sc-img { width: 180px; max-width: 45%; border-radius: 8px; box-shadow: none; border: 1px solid var(--line); }
+.sc-row .sc-btns { margin: 0; flex-direction: column; align-items: flex-start; gap: 6px; }
+
+/* Other reports: plain list */
+.more-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 32px; }
+@media (min-width: 760px) { .more-list { grid-template-columns: 1fr 1fr; } }
+.more-list li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.more-list a { font-weight: 600; color: var(--blue); text-decoration: none; }
+.more-list a:hover { text-decoration: underline; }
+.more-list span { display: block; font-size: .88rem; color: var(--muted); }
