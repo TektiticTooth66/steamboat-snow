@@ -42,9 +42,9 @@
     "report_text": "Our Mid mountain base is 19 inches, the temperature is 34 degrees, the winds are 3 miles per hour from the SW, with clear skies. The Summit base is 32 inches, the temperature is 27 degrees, the winds are 4 miles per hour from the SW_, with clear skies. The base temperature is 20 degrees. We will be skiing and riding on 16 lifts, 45 runs, and 627 acres on PP/MM snow. Watch the sun go down from the top of the mountain this evening at Steamboat's Sunset Happy Hour, with live music from the Farwell Mountain Band, drinks, and bites at Thunderhead Lodge from 5 to 8:30. It's free for Steamboat and IKON passholders, so ride the gondola up and bring the whole family.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-20T12:04:24-07:00",
-        "temp_f": 37,
-        "wind_chill_f": 37,
+        "observed_at": "2026-12-20T15:19:24-07:00",
+        "temp_f": 46,
+        "wind_chill_f": 46,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
@@ -53,23 +53,23 @@
         "low_f": 31
       },
       "mid_mountain": {
-        "observed_at": "2026-12-20T12:04:24-07:00",
+        "observed_at": "2026-12-20T15:19:24-07:00",
         "temp_f": 39,
         "wind_chill_f": 37,
         "wind_mph": 3,
         "gust_mph": null,
-        "wind_dir": "SSW",
+        "wind_dir": "SE",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 31
       },
       "summit": {
-        "observed_at": "2026-12-20T12:04:24-07:00",
-        "temp_f": 31,
-        "wind_chill_f": 22,
-        "wind_mph": 12,
-        "gust_mph": 18,
-        "wind_dir": "SSW",
+        "observed_at": "2026-12-20T15:19:24-07:00",
+        "temp_f": 33,
+        "wind_chill_f": 24,
+        "wind_mph": 13,
+        "gust_mph": 19,
+        "wind_dir": "SW",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 31
@@ -85,17 +85,17 @@
       },
       {
         "name": "Wild Blue Gondola Lower",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Wild Blue Gondola Upper",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Bar-UE",
@@ -127,10 +127,10 @@
       },
       {
         "name": "Elkhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Four Points",
@@ -169,10 +169,10 @@
       },
       {
         "name": "South Peak",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Storm Peak Express",
@@ -183,17 +183,17 @@
       },
       {
         "name": "Sundown Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Sunshine Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2026-12-20T15:25-07:00"
       },
       {
         "name": "Thunderhead Express",
@@ -337,7 +337,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-20T12:07-07:00"
+    "lifts_checked_at": "2026-12-20T15:25-07:00"
   },
   "snotel": [
     {
