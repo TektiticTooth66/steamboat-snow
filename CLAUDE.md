@@ -14,7 +14,7 @@ A static website that tracks snowfall and weather for Steamboat Springs, Colorad
    - Modeled: Open-Meteo, NWS gridpoint forecasts.
 3. **Resort mid-mountain and summit readings are the anchors** for those zones. Open-Meteo sits beside them as the forecast. SNOTEL and the webcam stake read are cross-checks, labeled by station name and elevation, never passed off as resort numbers.
 4. **Credit Open-Meteo in the footer** (CC BY 4.0, link to open-meteo.com). Also credit NWS and NRCS SNOTEL. Link to the resort's own snow report and webcams; don't embed or rehost resort webcam images unless their terms allow it.
-5. **Live in the browser:** Open-Meteo and NWS only. **Pulled daily into `data.json` by the GitHub Actions job (`scripts/update_data.py`):** SNOTEL, resort report, templated summary. Stake cam reading is not automated. The browser never calls SNOTEL or scrapes the resort.
+5. **Live in the browser:** Open-Meteo, NWS, and lift status only from the resort's public feed (`mtnpowder.com`, added 2026-12-21; rechecked every 5 minutes at most, falls back to `data.json`). **Pulled daily into `data.json` by the GitHub Actions job (`scripts/update_data.py`):** SNOTEL, resort report, templated summary. Stake cam reading is not automated. The browser never calls SNOTEL or scrapes the resort's web pages, and resort snow numbers come only from `data.json`.
 6. **Degrade gracefully.** If `data.json` is missing, stale (older than 36 h) or a section is `null`, hide or grey out that block and say why. If a live API fails, show "unavailable" for that block; the rest of the page still works.
 7. **Units:** imperial on the page (°F, inches, mph, feet). Times in America/Denver.
 8. Non-commercial site. No ads or affiliate links (Open-Meteo free tier terms).

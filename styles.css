@@ -829,6 +829,9 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 .lift-chips .ldot { margin-top: 0; width: 9px; height: 9px; }
 .lift-chips li.st-closed { color: var(--muted); }
 .lift-chips em { font-style: normal; color: var(--amber, #c98a00); font-weight: 600; }
+.lifts-asof { margin: 0 0 10px; font-size: .85rem; color: var(--muted); }
+.lifts-asof.old { color: var(--amber, #c98a00); }
+.big-count .n-hold { color: var(--amber, #c98a00); }
 .lift-hrs { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
 .groomed .lift-chips { margin-top: 8px; }
 .crowd { align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }

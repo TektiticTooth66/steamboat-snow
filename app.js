@@ -1,5 +1,6 @@
 /* Steamboat Snow Report
  * Live in the browser: Open-Meteo (modeled, per elevation zone) and NWS (alerts, forecast, observations).
+ * Also live: lift status from the resort's public feed (mtnpowder.com), rechecked every 5 minutes while the page is open.
  * Daily file: data.json, written each morning by a GitHub Actions job (scripts/update_data.py: resort report, SNOTEL, summary).
  * No API keys. See SPEC.md and CLAUDE.md.
  */
@@ -38,6 +39,7 @@ const CONFIG = {
     },
   ],
   weekZones: ["summit", "base"],
+  liftFeed: { url: "https://mtnpowder.com/feed?resortId=6", everyMs: 5 * 60e3 },
   links: {
     resortReport: "https://www.steamboat.com/the-mountain/mountain-report",
     resortCams: "https://www.steamboat.com/the-mountain/live-cams",
@@ -376,6 +378,60 @@ async function loadDaily() {
   } catch (err) {
     return { data: null, status: err.status === 404 ? "No daily report yet today." : "Daily report could not be loaded.", sample };
   }
+}
+
+// Live lift status from the resort's public feed. Returns the same lift shape as data.json (update_data.py: lifts_trails).
+// The unique t= keeps shared caches from serving an old copy, or one saved without the header that lets a browser read it.
+async function fetchLiveLifts() {
+  const feed = await getJSON(`${CONFIG.liftFeed.url}&t=${Date.now()}`, { retries: 0, timeoutMs: 5000, cache: "no-store" });
+  const day = new Date().toLocaleDateString("en-US", { timeZone: CONFIG.tz, weekday: "long" });
+  const lifts = [];
+  for (const a of feed.MountainAreas || []) {
+    if (/snowshoe|activities|boundary|uphill|food/i.test(a.Name || "")) continue;
+    for (const l of a.Lifts || []) {
+      const st = String(l.StatusEnglish || l.Status || "").toLowerCase();
+      const h = (l.Hours || {})[day];
+      lifts.push({
+        name: String(l.Name || "").trim(),
+        status: st.includes("hold") ? "hold" : st === "open" ? "open" : l.StatusId === 0 ? "scheduled" : "closed",
+        hours: h && h.Open ? `${h.Open}–${h.Close}` : null,
+        status_since: null,
+      });
+    }
+  }
+  if (!lifts.length) throw new Error("lift feed has no lifts");
+  const total = (k) => { const v = parseInt((feed.SnowReport || {})[k], 10); return isNum(v) ? v : null; };
+  return { lifts, lifts_open: total("TotalOpenLifts"), lifts_total: total("TotalLifts"), fetched_at: new Date().toISOString() };
+}
+
+// Put the live lifts over the ones in data.json. Keep a "since" time only if the job saw the same status earlier today.
+function applyLiveLifts(ctx) {
+  const live = ctx.liveLifts, r = ctx.daily.data && ctx.daily.data.resort;
+  if (!live || !r) return;
+  const dayOf = (t) => new Date(t).toLocaleDateString("en-CA", { timeZone: CONFIG.tz });
+  const sameDay = r.lifts_checked_at && dayOf(r.lifts_checked_at) === dayOf(Date.now());
+  const prev = new Map((r.lifts || []).map((l) => [l.name, l]));
+  for (const l of live.lifts) {
+    const p = prev.get(l.name);
+    l.status_since = sameDay && p && p.status === l.status ? p.status_since : null;
+  }
+  Object.assign(r, { lifts: live.lifts, lifts_open: live.lifts_open, lifts_total: live.lifts_total });
+}
+
+// Recheck lifts on their own while the page is open and visible; the rest of the page is left alone.
+let liftCtx = null, liftTry = 0;
+async function recheckLifts() {
+  if (document.hidden || refreshing || !liftCtx || liftCtx.daily.sample || Date.now() - liftTry < CONFIG.liftFeed.everyMs) return;
+  liftTry = Date.now();
+  const ctx = liftCtx;
+  const statuses = () => JSON.stringify(((ctx.liveLifts || {}).lifts || []).map((l) => [l.name, l.status]));
+  const before = statuses();
+  try { ctx.liveLifts = await fetchLiveLifts(); } catch (e) { console.warn("Lift feed", e); }
+  if (ctx !== liftCtx) return; // a full refresh finished meanwhile
+  applyLiveLifts(ctx);
+  renderLifts(ctx);
+  renderWindRisk(ctx);
+  if (statuses() !== before) renderSnowpack(ctx);
 }
 
 // history.json (season series, from the GitHub Actions job). Optional: the page works without it.
@@ -975,20 +1031,35 @@ function renderReport(ctx) {
 
 const LIFT_LABEL = { open: "Open", scheduled: "Runs today", hold: "On hold", closed: "Closed" };
 const liftList = (ls) => (ls.length ? `<ul class="lift-list">${ls.map((l) => `<li class="st-${l.status}"><span class="ldot" aria-hidden="true"></span><span class="lname">${esc(l.name)}</span><span class="lstat">${LIFT_LABEL[l.status] || ""}${l.hours && l.status !== "closed" ? ` · ${esc(l.hours)}` : ""}</span></li>`).join("")}</ul>` : "");
-const LIFT_ORDER = { open: 0, scheduled: 1, hold: 2, closed: 3 };
+const LIFT_ORDER = { hold: 0, open: 1, scheduled: 2, closed: 3 };
+// When the lift statuses on the page were read: live from the feed, or the job's last check when the feed can't be reached.
+function liftsAsOf(ctx, r) {
+  const live = ctx.liveLifts;
+  if (live && hoursAgo(live.fetched_at) < 0.5) return `<p class="lifts-asof">${M} Live from the resort, last updated ${esc(fmtClock(live.fetched_at))}</p>`;
+  const at = live ? live.fetched_at : r && (r.lifts_checked_at || r.reported_at);
+  return at ? `<p class="lifts-asof old">${M} Not live right now. Last updated ${esc(fmtTime(at))}</p>` : "";
+}
 function renderLifts(ctx) {
-  const r = ctx.daily.data && ctx.daily.data.resort;
+  const resort = ctx.daily.data && ctx.daily.data.resort;
+  const r = resort || ctx.liveLifts; // live lifts still show when the daily report is missing
   if (!r) { $("lifts").innerHTML = `<p class="empty">${esc(ctx.daily.status || "Lift status not available.")}</p>`; $("runs").innerHTML = ""; return; }
   const lifts = (r.lifts || []).slice().sort((a, b) => (LIFT_ORDER[a.status] - LIFT_ORDER[b.status]) || a.name.localeCompare(b.name));
   const chip = (l) => `<li class="st-${l.status}" title="${esc(`${LIFT_LABEL[l.status] || ""}${l.hours && l.status !== "closed" ? `, ${l.hours}` : ""}`)}"><span class="ldot" aria-hidden="true"></span>${esc(l.name)}${l.status === "hold" ? " <em>on hold</em>" : ""}</li>`;
   const up = lifts.filter((l) => l.status !== "closed"), shut = lifts.filter((l) => l.status === "closed");
+  const holds = lifts.filter((l) => l.status === "hold").length;
   const hrs = [...new Set(up.map((l) => l.hours).filter(Boolean))];
-  $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts open</span></div>
+  $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts open${holds ? `, <b class="n-hold">${holds} on hold</b>` : ""}</span></div>
+    ${liftsAsOf(ctx, resort)}
     ${liftChanges(lifts)}
     <div id="wind-risk"></div>
     ${up.length ? `<ul class="lift-chips">${up.map(chip).join("")}</ul>` : ""}
     ${hrs.length === 1 ? `<p class="lift-hrs">All open lifts: ${esc(hrs[0])}</p>` : ""}
     ${shut.length ? `<details class="groomed"><summary>${shut.length} lifts closed</summary><ul class="lift-chips">${shut.map(chip).join("")}</ul></details>` : ""}`;
+  if (!resort) {
+    $("runs").innerHTML = `<p class="empty">${esc(ctx.daily.status || "Run status not available.")}</p>`;
+    $("lifts-meta").innerHTML = "";
+    return;
+  }
   const lv = r.trails_by_level || {};
   const levels = LEVELS.filter(([k]) => lv[k]).map(([k, name, svg]) => {
     const { open, total } = lv[k];
@@ -1001,8 +1072,7 @@ function renderLifts(ctx) {
     ${levels}
     ${groomedBlock(groomed, r.groomed_by_level)}
     ${isNum(r.night_trails_open) && r.night_trails_open > 0 ? `<p class="note">Night skiing: ${r.night_trails_open} runs lit tonight.</p>` : ""}`;
-  const checked = r.lifts_checked_at && Date.now() - new Date(r.lifts_checked_at) < 3 * 3600e3 ? `, lifts checked ${esc(fmtClock(r.lifts_checked_at))}` : "";
-  $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${checked}${r.stale ? " (old, feed was down)" : ""}`;
+  $("lifts-meta").innerHTML = `${M} Resort report, ${esc(fmtTime(r.reported_at))}${r.stale ? " (old, feed was down)" : ""}`;
 }
 
 // Groomers by difficulty (the feed doesn't say which lift a run is off).
@@ -2180,7 +2250,8 @@ async function refresh() {
 function setupRefresh() {
   const btn = $("refresh-btn");
   if (btn) btn.addEventListener("click", refresh);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > 30 * 60e3) refresh(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > 30 * 60e3) refresh(); else recheckLifts(); });
+  setInterval(recheckLifts, 60e3); // checks the 5-minute limit itself
   const ptr = $("ptr");
   let y0 = null, dy = 0;
   addEventListener("touchstart", (e) => { if (scrollY <= 0 && !document.body.classList.contains("sheet-lock")) { y0 = e.touches[0].clientY; dy = 0; } }, { passive: true });
@@ -2369,6 +2440,9 @@ async function main(isRefresh = false) {
   const ensTasks = CONFIG.weekZones.map((id) => fetchEnsemble(CONFIG.zones.find((z) => z.id === id))
     .then((e) => { ctx.ens = ctx.ens || {}; ctx.ens[id] = e; }).catch((e) => console.warn("Ensemble", id, e)));
   const dailyTask = loadDaily().then((v) => { ctx.daily = v; });
+  liftTry = Date.now();
+  const sample = new URLSearchParams(location.search).has("sample");
+  const liftTask = sample ? null : fetchLiveLifts().then((v) => { ctx.liveLifts = v; }).catch((e) => console.warn("Lift feed", e));
   const histTask = loadHistory().then((v) => { ctx.hist = v; });
   const alertsTask = nwsAlerts().then(renderAlerts).catch((e) => console.warn("NWS alerts", e));
   const pointTask = nwsPoint(CONFIG.nwsPoint.lat, CONFIG.nwsPoint.lon);
@@ -2384,7 +2458,9 @@ async function main(isRefresh = false) {
     renderCam();
     renderHero(ctx);
   }
-  await Promise.all([dailyTask, histTask]);
+  await Promise.all([dailyTask, histTask, liftTask]);
+  applyLiveLifts(ctx);
+  liftCtx = ctx;
   $("sample-banner").hidden = !ctx.daily.sample;
   renderReport(ctx);
   renderLifts(ctx);
