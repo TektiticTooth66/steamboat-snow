@@ -393,7 +393,7 @@ async function fetchLiveLifts() {
       const h = (l.Hours || {})[day];
       lifts.push({
         name: String(l.Name || "").trim(),
-        status: st.includes("hold") ? "hold" : st === "open" ? "open" : l.StatusId === 0 ? "scheduled" : "closed",
+        status: st.includes("hold") ? "hold" : st === "open" ? "open" : l.StatusId === 3 ? "hold" : l.StatusId === 0 ? "scheduled" : "closed",
         hours: h && h.Open ? `${h.Open}–${h.Close}` : null,
         status_since: null,
       });
@@ -1048,7 +1048,7 @@ function renderLifts(ctx) {
   const up = lifts.filter((l) => l.status !== "closed"), shut = lifts.filter((l) => l.status === "closed");
   const holds = lifts.filter((l) => l.status === "hold").length;
   const hrs = [...new Set(up.map((l) => l.hours).filter(Boolean))];
-  $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts open${holds ? `, <b class="n-hold">${holds} on hold</b>` : ""}</span></div>
+  $("lifts").innerHTML = `<div class="big-count">${frac(r.lifts_open, r.lifts_total)}<span>lifts ${!lifts.some((l) => l.status === "open") && lifts.some((l) => l.status === "scheduled") ? "scheduled" : "open"}${holds ? `, <b class="n-hold">${holds} on hold</b>` : ""}</span></div>
     ${liftsAsOf(ctx, resort)}
     ${liftChanges(lifts)}
     <div id="wind-risk"></div>

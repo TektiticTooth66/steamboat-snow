@@ -112,6 +112,8 @@ def lift_status(l):
         return "hold"
     if st == "open":
         return "open"
+    if l.get("StatusId") == 3:  # hold marker; overnight the feed can pair it with the text "Scheduled"
+        return "hold"
     if l.get("StatusId") == 0:  # green dot on the resort's page: runs today (says "scheduled" before opening)
         return "scheduled"
     return "closed"
