@@ -42,35 +42,35 @@
     "report_text": "Our Mid mountain base is 18 inches, the temperature is 38 degrees, the winds are 18 miles per hour from the South, with Clear skies. The Summit base is 31 inches, the temperature is 31 degrees, the winds 28 miles per hour from the South, with Clear skies. The base temperature is 23 degrees. We will be skiing and riding on 16 lifts, 45 runs, and 627 acres on Packed Powder snow. Trivia's on tonight at The Range Food and Drink Hall, from 6:00 to 7:30. Bring a few friends, grab a cocktail, and test what you know. Head to steamboat.com/events for details. Find it in the app store on your mobile device and get lift and trail statuses, conditions updates, and more.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-21T15:44:16-07:00",
-        "temp_f": 40,
-        "wind_chill_f": 35,
-        "wind_mph": 8,
-        "gust_mph": 17,
-        "wind_dir": "SW",
-        "skies": "Mostly Cloudy",
+        "observed_at": "2026-12-21T20:23:21-07:00",
+        "temp_f": 24,
+        "wind_chill_f": 20,
+        "wind_mph": 3,
+        "gust_mph": null,
+        "wind_dir": "W",
+        "skies": "Cloudy",
         "high_f": 31,
         "low_f": 4
       },
       "mid_mountain": {
-        "observed_at": "2026-12-21T15:44:16-07:00",
-        "temp_f": 31,
-        "wind_chill_f": 26,
-        "wind_mph": 5,
+        "observed_at": "2026-12-21T20:23:21-07:00",
+        "temp_f": 14,
+        "wind_chill_f": 2,
+        "wind_mph": 9,
         "gust_mph": null,
-        "wind_dir": "NNE",
-        "skies": "Mostly Cloudy",
+        "wind_dir": "S",
+        "skies": "Cloudy",
         "high_f": 31,
         "low_f": 4
       },
       "summit": {
-        "observed_at": "2026-12-21T15:44:16-07:00",
-        "temp_f": 23,
-        "wind_chill_f": 6,
-        "wind_mph": 27,
-        "gust_mph": 41,
-        "wind_dir": "WSW",
-        "skies": "Mostly Cloudy",
+        "observed_at": "2026-12-21T20:23:21-07:00",
+        "temp_f": 8,
+        "wind_chill_f": -9,
+        "wind_mph": 15,
+        "gust_mph": 21,
+        "wind_dir": "S",
+        "skies": "Cloudy",
         "high_f": 31,
         "low_f": 4
       }
@@ -78,10 +78,10 @@
     "lifts": [
       {
         "name": "Steamboat Gondola",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": "2026-12-21T15:25-07:00"
+        "status_since": "2026-12-21T20:27-07:00"
       },
       {
         "name": "Wild Blue Gondola Lower",
@@ -120,10 +120,10 @@
       },
       {
         "name": "Christie Peak Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed 6 Chair",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-21T20:27-07:00"
       },
       {
         "name": "Elkhead Express",
@@ -197,10 +197,10 @@
       },
       {
         "name": "Thunderhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:35 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-21T20:27-07:00"
       },
       {
         "name": "Bonanza",
@@ -211,10 +211,10 @@
       },
       {
         "name": "Buckaroo Carpet",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-21T20:27-07:00"
       },
       {
         "name": "Easy Rider",
@@ -335,7 +335,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-21T15:46-07:00"
+    "lifts_checked_at": "2026-12-21T20:27-07:00"
   },
   "snotel": [
     {
