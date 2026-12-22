@@ -13,7 +13,7 @@ Browser (live, every page load)              GitHub Actions job (daily, ~5:45 a.
 - Open-Meteo forecast, per zone               - Resort report feed (mid-mountain + summit, lifts, trails)
 - NWS alerts, forecast text, snowfall grid    - SNOTEL: Tower, Dry Lake, Rabbit Ears
 - NWS latest observation (town)               - Stake cam reading: not automated (`webcam_stakes` is `[]`)
-- Lift status, resort feed (every 5 min)      - Templated summary (no AI)
+- Resort report feed (every 2 min, live)      - Templated summary (no AI)
             |                                              |
             v                                              |
       index.html + app.js  <---- fetch('data.json') -------+  (the job commits data.json to the repo)
@@ -209,7 +209,7 @@ Rules:
 - `weather`: `{base|mid_mountain|summit: {observed_at, temp_f, wind_chill_f, wind_mph, gust_mph, wind_dir, skies, high_f, low_f}}` from the resort's own stations (measured)
 - `lifts`: `[{name, status: open|scheduled|hold|closed, type, hours, status_since}]` ("scheduled" = runs today, before opening). `status_since` (added 2026-12-19): ISO time of the job check that first saw the current status today, or null if unchanged since the first check of the day. The feed's own UpdateDate is not used (it is the last edit, often days old).
 - `lifts_checked_at` (added 2026-12-19): ISO time of the latest lift check. During lift hours the workflow runs `update_data.py --lifts-only` every 15 minutes (8:05 a.m. to 3:50 p.m. MST), which refreshes only `lifts`, `lifts_open/total`, `trails_*`, `groomed_runs` and `weather`; snow numbers, SNOTEL, summary and history.json stay as the daily run wrote them. The page shows lift changes today and, only when summit or mid-mountain gusts reach 35 mph in lift hours, an hourly wind-hold risk strip from Open-Meteo (modeled).
-- **Live lifts in the browser** (added 2026-12-21): GitHub often delays or skips the 15-minute schedule, so the page also reads `https://mtnpowder.com/feed?resortId=6` itself on load and every 5 minutes while open and visible, and overlays `lifts`, `lifts_open` and `lifts_total`. Each request carries a unique `t=`: without it, cached copies sometimes lack the header that lets a browser read them. The lift list shows "Live from the resort, last updated" with the time of that read. If the feed fails, the page shows the `data.json` lifts marked "Not live right now" with their time. Runs, grooming and snow numbers still come from `data.json`.
+- **Live resort report in the browser** (2026-12-21 lifts, 2026-12-22 everything): the page reads `https://mtnpowder.com/feed?resortId=6` itself (`parseResortFeed` in `app.js`, mirroring `parse_resort`) on load, on Refresh and every 2 minutes while visible, and overlays it on `data.json`'s `resort`. Each request carries a unique `t=`: without it, cached copies sometimes lack the header that lets a browser read them. All sources reload every 15 minutes while visible and on return after 2 minutes. SNOTEL, history and the summary still come from the daily job. If the feed fails, the page shows `data.json`, with lifts marked "Not live right now".
 - `trails_by_level`: `{green|blue|blue_black|black|double_black|park: {open, total}}`
 - `groomed_runs`: names of open runs groomed today
 - `groomed_by_level` (added 2026-12-19): the same runs split by difficulty, `{green|blue|blue_black|black|double_black|park|other: [names]}`. The feed has no lift or area for a run, so the page groups groomers by difficulty only.
