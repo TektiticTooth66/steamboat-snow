@@ -28,7 +28,7 @@
     },
     "lifts_open": 15,
     "lifts_total": 23,
-    "trails_open": 48,
+    "trails_open": 49,
     "trails_total": 184,
     "comment": null,
     "operating_status": "Open",
@@ -42,34 +42,34 @@
     "report_text": "At Mid Mountain, we\u2019ve had 2 new inches of snow in the past 24 hours, with 1 inch falling since the mountain closed yesterday. At the Summit, we\u2019ve had 3 new inches of snow in the past 24 hours, with 1 inch falling since the mountain closed yesterday. Our Mid mountain base is 22 inches, the temperature is 0 degrees, the winds are 6 miles per hour from the northwest, with cloudy skies. The Summit base is 36 inches, the temperature is -5 degrees, and the winds are calm. The base temperature is 8 degrees. We will be skiing and riding on 16 lifts, 48 runs, and 679 acres on packed powder snow. Today, Ski Patrol is conducting avalanche mitigation in closed terrain.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-23T12:14:18-07:00",
-        "temp_f": 10,
-        "wind_chill_f": -5,
-        "wind_mph": 12,
+        "observed_at": "2026-12-23T13:23:22-07:00",
+        "temp_f": 11,
+        "wind_chill_f": -1,
+        "wind_mph": 8,
         "gust_mph": null,
-        "wind_dir": "W",
+        "wind_dir": "WSW",
         "skies": "Cloudy",
         "high_f": -4,
         "low_f": -6
       },
       "mid_mountain": {
-        "observed_at": "2026-12-23T12:14:18-07:00",
-        "temp_f": 2,
-        "wind_chill_f": -2,
+        "observed_at": "2026-12-23T13:23:22-07:00",
+        "temp_f": 3,
+        "wind_chill_f": -1,
         "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "N",
+        "wind_dir": "NW",
         "skies": "Cloudy",
         "high_f": -4,
         "low_f": -6
       },
       "summit": {
-        "observed_at": "2026-12-23T12:14:18-07:00",
+        "observed_at": "2026-12-23T13:23:22-07:00",
         "temp_f": -8,
-        "wind_chill_f": -32,
-        "wind_mph": 19,
-        "gust_mph": 29,
-        "wind_dir": "WNW",
+        "wind_chill_f": -34,
+        "wind_mph": 23,
+        "gust_mph": 36,
+        "wind_dir": "W",
         "skies": "Cloudy",
         "high_f": -4,
         "low_f": -6
@@ -255,7 +255,7 @@
         "total": 24
       },
       "blue": {
-        "open": 24,
+        "open": 25,
         "total": 61
       },
       "blue_black": {
@@ -337,7 +337,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-23T12:17-07:00"
+    "lifts_checked_at": "2026-12-23T13:28-07:00"
   },
   "snotel": [
     {
