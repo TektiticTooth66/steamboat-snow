@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T14:09:45-07:00",
+  "generated_at": "2026-12-22T18:52:03-07:00",
   "summary": {
-    "text": "4 in of new snow at the summit and 4 in at mid-mountain in the last 24 hours. 15 lifts and 46 runs open on powder / packed powder.",
+    "text": "4 in of new snow at the summit and 4 in at mid-mountain in the last 24 hours. 15 lifts and 46 runs open on powder / packed powder. The summit forecast shows about 2 in over the next 3 days.",
     "storm_alert": false
   },
   "resort": {
@@ -42,33 +42,33 @@
     "report_text": "It\u2019s a powder day in the Boat! At Mid Mountain, we\u2019ve had 4 new inches of snow in the past 24 hours, all falling since the mountain closed yesterday. At the Summit, we\u2019ve had 4 new inches of snow in the past 24 hours, all falling since the mountain closed. Our Mid mountain base is 21 inches, the temperature is 10 degrees, the winds are 5 miles per hour from the NNE, with Cloudy skies. The Summit base is 34 inches, the temperature is 3 degrees, the winds 6 miles per hour from the NW, with Cloudy skies. The base temperature is 16 degrees. We will be skiing and riding on 16 lifts, 46 runs, and 651 acres on Powder/Packed Powder snow.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-22T17:44:18-07:00",
-        "temp_f": 17,
-        "wind_chill_f": 12,
+        "observed_at": "2026-12-22T18:47:19-07:00",
+        "temp_f": 14,
+        "wind_chill_f": 9,
         "wind_mph": 3,
         "gust_mph": null,
-        "wind_dir": "W",
-        "skies": "Cloudy",
+        "wind_dir": "SW",
+        "skies": "Mostly Cloudy",
         "high_f": 6,
         "low_f": -4
       },
       "mid_mountain": {
-        "observed_at": "2026-12-22T17:44:18-07:00",
-        "temp_f": 7,
-        "wind_chill_f": -1,
-        "wind_mph": 4,
+        "observed_at": "2026-12-22T18:47:19-07:00",
+        "temp_f": 6,
+        "wind_chill_f": 0,
+        "wind_mph": 3,
         "gust_mph": null,
-        "wind_dir": "NW",
-        "skies": "Cloudy",
+        "wind_dir": "N",
+        "skies": "Mostly Cloudy",
         "high_f": 6,
         "low_f": -4
       },
       "summit": {
-        "observed_at": "2026-12-22T17:44:18-07:00",
-        "temp_f": 0,
-        "wind_chill_f": -18,
-        "wind_mph": 13,
-        "gust_mph": 20,
+        "observed_at": "2026-12-22T18:47:19-07:00",
+        "temp_f": -1,
+        "wind_chill_f": -20,
+        "wind_mph": 14,
+        "gust_mph": 18,
         "wind_dir": "WNW",
         "skies": "Cloudy",
         "high_f": 6,
@@ -337,7 +337,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-22T17:47-07:00"
+    "lifts_checked_at": "2026-12-22T18:52-07:00"
   },
   "snotel": [
     {
