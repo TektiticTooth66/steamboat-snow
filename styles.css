@@ -1091,3 +1091,8 @@ html[data-theme="dark"] .pm-svg .ls1 { stop-color: #dfe9f4; } html[data-theme="d
 .fl-4 { background: var(--blue-solid); color: #fff; }
 .fl-min { outline: 2px solid var(--text); outline-offset: -2px; font-weight: 700; }
 .feels .meta { margin-top: 6px; }
+
+/* Day detail: the one snow number */
+.dd-snow { display: flex; align-items: center; gap: 14px; margin: 8px 0 14px; line-height: 1.45; }
+.dd-snow-n { font: 700 3.4rem/1 "Barlow Condensed", sans-serif; }
+.dd-snow-odds { display: flex; gap: 14px; }

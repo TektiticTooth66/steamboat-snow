@@ -26,11 +26,11 @@ const CONFIG = {
     },
     {
       id: "mid_mountain", name: "Mid-mountain", where: "Resort mid-mountain snow stake",
-      lat: 40.4531, lon: -106.7713, elevFt: 9029, resortKey: "mid_mountain",
+      lat: 40.4531, lon: -106.7713, elevFt: 9029, resortKey: "mid_mountain", snowFactor: 1,
     },
     {
       id: "summit", name: "Summit", where: "Resort summit snow stake, Storm Peak area",
-      lat: 40.4487, lon: -106.7469, elevFt: 10315, resortKey: "summit",
+      lat: 40.4487, lon: -106.7469, elevFt: 10315, resortKey: "summit", snowFactor: 1.25,
       nwsStation: { id: "STORM", name: "Storm Peak Laboratory", elevFt: 10531 },
     },
     {
@@ -38,7 +38,7 @@ const CONFIG = {
       lat: 40.3678, lon: -106.7404, elevFt: 9390, snotelZone: "rabbit_ears",
     },
   ],
-  weekZones: ["summit", "base"],
+  weekZones: ["summit", "mid_mountain"],
   resortFeed: { url: "https://mtnpowder.com/feed?resortId=6", everyMs: 2 * 60e3 },
   autoRefreshMs: 15 * 60e3, // full reload of every source while the page is visible
   links: {
@@ -204,7 +204,7 @@ async function fetchOpenMeteo(zone) {
     daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,precipitation_sum,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset",
   });
   const d = await getJSON(`https://api.open-meteo.com/v1/forecast?${p}`);
-  return summarizeOpenMeteo(d);
+  return summarizeOpenMeteo(d, zone);
 }
 
 // Convert a length value to inches / feet using the unit Open-Meteo reports.
@@ -233,7 +233,17 @@ function maxRange(arr, from, to) {
   return m;
 }
 
-function summarizeOpenMeteo(d) {
+// Snow from forecast water: inches of snow per inch of water, 8:1 at freezing up to 18:1 at 7°F and colder.
+// Open-Meteo's own snowfall field uses a flat 7:1, which reads low against the resort's measured totals.
+// zone.snowFactor lifts the summit above mid-mountain, since forecast grid cells sit below the peak.
+function snowFromWater(water, tempF, zone) {
+  if (!isNum(water) || !isNum(tempF) || tempF >= 34) return 0;
+  return water * Math.min(18, Math.max(8, 8 + (32 - tempF) * 0.4)) * (zone.snowFactor || 1);
+}
+
+function summarizeOpenMeteo(d, zone) {
+  d.hourly.snowfall = d.hourly.precipitation.map((w, k) => snowFromWater(w, d.hourly.temperature_2m[k], zone));
+  d.daily.snowfall_sum = d.daily.time.map((day) => d.hourly.time.reduce((t, h, k) => t + (h.startsWith(day) ? d.hourly.snowfall[k] : 0), 0));
   const h = d.hourly, hu = d.hourly_units || {};
   const hourKey = d.current.time.slice(0, 13) + ":00";
   let idx = h.time.indexOf(hourKey);
@@ -1296,7 +1306,7 @@ function renderLadder(ctx) {
 // 7-day forecast, storm and wind, NWS text, cams
 // ---------------------------------------------------------------------------
 function renderWeek(ctx) {
-  const id = "summit", baseId = "base";
+  const id = "summit", baseId = "mid_mountain";
   const z = CONFIG.zones.find((x) => x.id === id), zb = CONFIG.zones.find((x) => x.id === baseId);
   const om = ctx.om[id], ob = ctx.om[baseId];
   if (!om) { $("week").innerHTML = `<p class="empty">Forecast unavailable right now.</p>`; return; }
@@ -1311,7 +1321,7 @@ function renderWeek(ctx) {
     const sn = d.snowfall_sum[i];
     const bd = bz && bz.daily[t];
     const bi = ob ? ob.daily.time.indexOf(t) : -1;
-    const baseSn = bb && bb.daily[t] ? bb.daily[t].p50 : (bi >= 0 ? ob.daily.snowfall_sum[bi] : null);
+    const baseSn = bb && bb.daily[t] ? bb.daily[t].avg : (bi >= 0 ? ob.daily.snowfall_sum[bi] : null);
     const baseHi = bi >= 0 ? ob.daily.temperature_2m_max[bi] : null;
     return `<button type="button" class="day" data-zone="${id}" data-i="${i}" aria-expanded="false" aria-controls="detail-${id}" title="${esc(desc)}: tap for hour by hour">
         <span class="dname">${name}</span>
@@ -1319,10 +1329,10 @@ function renderWeek(ctx) {
         <span class="dtemps"><b>${fmtF(d.temperature_2m_max[i])}</b> ${fmtF(d.temperature_2m_min[i])}</span>
         ${bd ? dayRange(bd, wtop) : `<span class="dsnow-bar"><i style="height:${isNum(sn) ? Math.min(100, (sn / top) * 100) : 0}%"></i></span>
         <span class="dsnow ${sn > 0.05 ? "" : "zero"}">${sn > 0.05 ? fmtIn(sn) : "0\""}</span>`}
-        <span class="dbase"><span>Base</span> ${isNum(baseSn) ? `${r0(baseSn)}"` : "–"}${isNum(baseHi) ? `, ${fmtF(baseHi)}` : ""}</span>
+        <span class="dbase"><span>Mid</span> ${isNum(baseSn) ? `${r0(baseSn)}"` : "–"}${isNum(baseHi) ? `, ${fmtF(baseHi)}` : ""}</span>
       </button>`;
   }).join("");
-  $("week").innerHTML = `<div class="week-zone"><div class="week-k">Summit ${fmtNum(z.elevFt)} ft, base area ${fmtNum(zb ? zb.elevFt : 6900)} ft on the bottom line</div><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
+  $("week").innerHTML = `<div class="week-zone"><div class="week-k">Summit ${fmtNum(z.elevFt)} ft, mid-mountain ${fmtNum(zb ? zb.elevFt : 9029)} ft on the bottom line</div><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
   $("week").onclick = (e) => {
     const b = e.target.closest(".day");
     if (!b) return;
@@ -1349,10 +1359,10 @@ function dayRange(bd, wtop) { // vertical range bar with a skier at the most lik
   return `<svg viewBox="0 0 40 ${H}" class="drange" aria-hidden="true">
       <line class="trk" x1="20" x2="20" y1="${Y(wtop)}" y2="${H - 4}"/>
       <rect class="rng" x="16" y="${Y(bd.p90).toFixed(1)}" width="8" height="${Math.max(3, Y(bd.p10) - Y(bd.p90)).toFixed(1)}" rx="4"/>
-      <line class="med" x1="14" x2="26" y1="${Y(bd.p50).toFixed(1)}" y2="${Y(bd.p50).toFixed(1)}"/>
-      ${skier(33, Y(bd.p50) + 3, 0.6)}
+      <line class="med" x1="14" x2="26" y1="${Y(bd.avg).toFixed(1)}" y2="${Y(bd.avg).toFixed(1)}"/>
+      ${skier(33, Y(bd.avg) + 3, 0.6)}
     </svg>
-    <span class="dsnow ${bd.p50 >= 0.05 ? "" : "zero"}">${r0(bd.p50)}"</span>
+    <span class="dsnow ${bd.avg >= 0.05 ? "" : "zero"}">${r0(bd.avg)}"</span>
     <span class="drng">${bd.p90 >= 0.5 ? `${r0(bd.p10)}–${r0(bd.p90)}"` : "&nbsp;"}</span>
     <span class="dprob">${p >= 5 ? `${p}% 1"+` : "&nbsp;"}</span>`;
 }
@@ -1384,7 +1394,7 @@ function dayDetail(ctx, zoneId, i) {
   const stat = (k, v, s) => `<div class="dd-stat"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
   const stats = [
     stat("High / low", `${fmtF(d.temperature_2m_max[i])} / ${fmtF(d.temperature_2m_min[i])}`, isNum(d.apparent_temperature_min[i]) ? `Feels like ${fmtF(d.apparent_temperature_min[i])} at the coldest` : ""),
-    stat("Snow", fmtIn(d.snowfall_sum[i]), `${fmtIn(liftSnow)} during lift hours, ${fmtIn(nightSnow)} before 9 a.m.`),
+    stat("Snow in lift hours", fmtIn(liftSnow), `${fmtIn(nightSnow)} before 9 a.m.`),
     stat("Peak gust", fmtMph(gMax), `${isNum(gAt) ? `Around ${hourLabel(gAt)}` : ""}${liftG >= 40 ? ", wind holds possible" : liftG >= 30 ? ", breezy on lifts" : ""}`),
     stat("Wind", `${compass(d.wind_direction_10m_dominant[i])} ${fmtMph(d.wind_speed_10m_max[i])}`, "Strongest sustained wind"),
     stat("Freezing level", !flv.length ? "–" : Math.min(...flv) < 1000 ? `Under ${fmtFt(Math.max(...flv))}` : `${fmtFt(Math.min(...flv)).replace(" ft", "")}–${fmtFt(Math.max(...flv))}`, flv.length && Math.max(...flv) < z.elevFt ? "Below this spot all day" : flv.length ? "Above this level, rain is possible" : ""),
@@ -1418,7 +1428,9 @@ function dayDetail(ctx, zoneId, i) {
   const nws = (ctx.nwsPeriods || []).filter((p) => (p.startTime || "").startsWith(date));
   const nwsHtml = nws.length ? `<div class="dd-nws"><h4>National Weather Service, town</h4>${nws.map((p) => `<p><b>${esc(p.name)}:</b> ${esc(p.detailedForecast)}</p>`).join("")}</div>` : "";
   const bd = ctx.blend && ctx.blend[zoneId] && ctx.blend[zoneId].daily[date];
-  const oddsLine = bd ? `<p class="dd-odds"><b>Likely range:</b> ${bd.p90 < 0.5 ? "little or no snow" : `${r0(bd.p10)} to ${r0(bd.p90)} inches, most likely about ${r0(bd.p50)}`}. Chance of 1"+: ${Math.round(bd.prob(1) * 100)}%, 3"+: ${Math.round(bd.prob(3) * 100)}%, 6"+: ${Math.round(bd.prob(6) * 100)}%. The numbers below are the single best-guess forecast.</p>` : "";
+  const mb = ctx.blend && ctx.blend.mid_mountain && ctx.blend.mid_mountain.daily[date];
+  const odds = (n) => `<span>${n}"+ <b>${Math.round(bd.prob(n) * 100)}%</b></span>`;
+  const oddsLine = bd ? `<div class="dd-snow"><div class="dd-snow-n">${r0(bd.avg)}"</div><div><b>${esc(z.name)} snow</b>${bd.p90 >= 0.5 ? `, range ${r0(bd.p10)} to ${r0(bd.p90)}"` : ""}<br>${mb && zoneId === "summit" ? `Mid-mountain ${r0(mb.avg)}"` : ""}<div class="dd-snow-odds">${odds(1)}${odds(3)}${odds(6)}</div></div></div>` : "";
   return `<div class="dd-head"><h4>${esc(title)}, ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast model, Open-Meteo</span></div>${oddsLine}
     <div class="dd-stats">${stats}</div>${chart}${table}${nwsHtml}`;
 }
@@ -1608,11 +1620,11 @@ function renderHourly(ctx) {
     const xs = (k) => L + (k + 1) * bw;
     const up = b.cum48.map((d, k) => [xs(k), CY(d.p90)]);
     const lo = b.cum48.map((d, k) => [xs(k), CY(d.p10)]);
-    const md = b.cum48.map((d, k) => [xs(k), CY(d.p50)]);
+    const md = b.cum48.map((d, k) => [xs(k), CY(d.avg)]);
     const end = b.cum48[47];
     band = `<path class="cumband" d="${monoPath(up)} ${monoPath(lo, false, true)} Z"/><path class="cumline" d="${monoPath(md)}"/>
       ${skier(md[47][0] - 10, md[47][1] + 0.5, 1.1, "", slopeDeg(md[40], md[47]), true)}
-      <text class="ytop" x="${L}" y="12">running total: about ${r0(end.p50)}" (${r0(end.p10)}–${r0(end.p90)}") by ${esc(fmtLocal(hrs[47].t).replace(/:00/, ""))}</text>`;
+      <text class="ytop" x="${L}" y="12">running total: about ${r0(end.avg)}" (${r0(end.p10)}–${r0(end.p90)}") by ${esc(fmtLocal(hrs[47].t).replace(/:00/, ""))}</text>`;
     legendExtra = `<span><i class="sw cumband-sw"></i>Running total, likely range</span>`;
   }
   $("hourly").innerHTML = `<div class="hourly-sum"><span><b>${fmtIn(total)}</b> next 48 hr</span><span><b>${fmtIn(lifts)}</b> during lift hours</span><span><b>${fmtIn(total - lifts)}</b> overnight and off-hours</span></div>
@@ -1631,18 +1643,23 @@ function renderHourly(ctx) {
 const ENS_MODELS = { ecmwf_ifs025: "European (ECMWF)", gfs025: "American (GFS)", icon_seamless: "German (ICON)", gem_global: "Canadian (GEM)" };
 const ENS_KEYS = { ecmwf_ifs025_ensemble: "ecmwf_ifs025", ncep_gefs025: "gfs025", icon_seamless_eps: "icon_seamless", gem_global_ensemble: "gem_global" };
 async function fetchEnsemble(zone) {
+  // Both zones read the mid-mountain grid cell: the summit sits on a cell edge, and the Canadian model there
+  // falls in the dry cell east of the divide. Elevation still sets the temperature.
+  const at = CONFIG.zones.find((z) => z.id === "mid_mountain");
   const p = new URLSearchParams({
-    latitude: zone.lat, longitude: zone.lon, elevation: (zone.elevFt / FT_PER_M).toFixed(0),
-    hourly: "snowfall", models: Object.keys(ENS_MODELS).join(","), forecast_days: "7",
-    precipitation_unit: "inch", timezone: CONFIG.tz,
+    latitude: at.lat, longitude: at.lon, elevation: (zone.elevFt / FT_PER_M).toFixed(0),
+    hourly: "precipitation,temperature_2m", models: Object.keys(ENS_MODELS).join(","), forecast_days: "7",
+    cell_selection: "nearest",
+    precipitation_unit: "inch", temperature_unit: "fahrenheit", timezone: CONFIG.tz,
   });
   const d = await getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${p}`, { timeoutMs: 25000 });
   const runs = [];
   for (const [k, arr] of Object.entries(d.hourly)) {
-    // Keys look like snowfall_member07_ncep_gefs025; the suffix names differ from the request names.
-    const sfx = k.replace(/^snowfall(_member\d+)?_/, "");
-    const model = ENS_KEYS[sfx];
-    if (model) runs.push({ model, v: arr.map((x) => (isNum(x) ? x : 0)) });
+    // Keys look like precipitation_member07_ncep_gefs025; the suffix names differ from the request names.
+    if (!k.startsWith("precipitation")) continue;
+    const model = ENS_KEYS[k.replace(/^precipitation(_member\d+)?_/, "")];
+    const temps = d.hourly[k.replace("precipitation", "temperature_2m")];
+    if (model && temps) runs.push({ model, v: arr.map((w, i) => snowFromWater(w, temps[i], zone)), water: arr.map((w) => (isNum(w) ? w * (zone.snowFactor || 1) : 0)) });
   }
   if (!runs.length) throw new Error("no ensemble runs");
   const per = {};
@@ -1661,7 +1678,18 @@ function wq(vals, q) { // weighted quantile of [{x, w}]
 function dist(ens, fn) {
   const vals = ens.runs.map((r) => ({ x: fn(r), w: r.w }));
   const prob = (t) => vals.reduce((a, v) => a + (v.x >= t ? v.w : 0), 0) / vals.reduce((a, v) => a + v.w, 0);
-  return { p10: wq(vals, 0.1), p50: wq(vals, 0.5), p90: wq(vals, 0.9), prob };
+  const avg = vals.reduce((a, v) => a + v.x * v.w, 0) / vals.reduce((a, v) => a + v.w, 0);
+  return { p10: wq(vals, 0.1), avg, p90: Math.max(avg, wq(vals, 0.9)), prob };
+}
+// One snow number per zone: every hourly, daily and next-N-hours amount comes from the blend.
+function applyBlend(om, b) {
+  const h = om.hourly, now = h.time.indexOf(om.current.time.slice(0, 13) + ":00");
+  h.time.forEach((t, k) => { if (isNum(b.hourly[t])) h.snowfall[k] = b.hourly[t]; });
+  om.daily.time.forEach((d, i) => { if (b.daily[d]) { om.daily.snowfall_sum[i] = b.daily[d].avg; om.daily.precipitation_sum[i] = b.water[d]; } });
+  om.next24 = sumRange(h.snowfall, now + 1, now + 25);
+  om.next48 = sumRange(h.snowfall, now + 1, now + 49);
+  om.next72 = sumRange(h.snowfall, now + 1, now + 73);
+  om.hours48.forEach((x) => { if (isNum(b.hourly[x.t])) x.snow = b.hourly[x.t]; });
 }
 function blend(ens, nowTime) {
   let i0 = ens.time.indexOf(nowTime.slice(0, 13) + ":00");
@@ -1676,16 +1704,19 @@ function blend(ens, nowTime) {
   for (const [d, ks] of Object.entries(days)) daily[d] = dist(ens, (r) => ks.reduce((a, k) => a + r.v[k], 0));
   const models = Object.keys(ens.models).map((m) => {
     const rs = ens.runs.filter((r) => r.model === m).map((r) => ({ x: sum(r.v, i0 + 1, i0 + 73), w: 1 }));
-    return { name: ENS_MODELS[m], runs: rs.length, p50: wq(rs, 0.5) };
+    return { name: ENS_MODELS[m], runs: rs.length, avg: rs.reduce((a, x) => a + x.x, 0) / rs.length };
   });
-  return { next72, cum48, daily, models, runs: ens.runs.length };
+  const hourly = Object.fromEntries(ens.time.map((t, k) => [t, ens.runs.reduce((a, r) => a + r.v[k] * r.w, 0)]));
+  const water = {};
+  for (const [d, ks] of Object.entries(days)) water[d] = ens.runs.reduce((a, r) => a + r.w * ks.reduce((t, k) => t + r.water[k], 0), 0);
+  return { hourly, water, next72, cum48, daily, models, runs: ens.runs.length };
 }
 const r0 = (v) => (v < 0.95 ? (v < 0.05 ? "0" : roundIn(v, 1)) : String(Math.round(v)));
 function outlookSentence(b, where) {
   const x = b.next72;
   if (x.p90 < 0.5) return `<b>Next 72 hr at the ${where}: little or no snow.</b> Nine in ten forecasts show under half an inch.`;
   const lo = Math.floor(x.p10), hi = Math.max(Math.ceil(x.p90), lo + 1);
-  return `<b>Next 72 hr at the ${where}: ${lo} to ${hi} inches, most likely about ${r0(x.p50)}.</b>`;
+  return `<b>Next 72 hr at the ${where}: ${lo} to ${hi} inches, about ${r0(x.avg)}.</b>`;
 }
 
 // A little skier, feet at (0,0), skiing downhill to the right.
@@ -1748,7 +1779,7 @@ function renderOdds(ctx) {
   const b = ctx.blend && ctx.blend.summit;
   if (!b) { $("odds").innerHTML = `<p class="dry-line">Snow odds unavailable right now.</p>`; return; }
   const x = b.next72;
-  const raw = Math.max(2, x.p90 * 1.15, ...b.models.map((m) => m.p50 * 1.15));
+  const raw = Math.max(2, x.p90 * 1.15, ...b.models.map((m) => m.avg * 1.15));
   const step = raw > 24 ? 6 : raw > 12 ? 3 : raw > 6 ? 2 : 1;
   const top = Math.ceil(raw / step) * step;
   const L = 16, R = 584, X = (v) => L + (v / top) * (R - L), base = 62;
@@ -1758,14 +1789,14 @@ function renderOdds(ctx) {
   if (step === 1) for (let v = 0.5; v < top; v += 1) ticks.push(`<line class="tk sm" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${base}" y2="${base + 6}"/>`);
   const chips = [1, 3, 6, 12].map((t) => { const p = Math.round(x.prob(t) * 100); return `<div class="chip ${p >= 60 ? "hi" : p >= 30 ? "mid" : ""}"><span>${t}"+</span><b>${p}%</b></div>`; }).join("");
   $("odds").innerHTML = `<p class="odds-line">${outlookSentence(b, "summit")}</p>
-    <svg viewBox="0 0 600 100" class="odds-bar odds-ruler" role="img" aria-label="Next 72 hours at the summit: likely ${r0(x.p10)} to ${r0(x.p90)} inches, most likely ${r0(x.p50)}">
+    <svg viewBox="0 0 600 100" class="odds-bar odds-ruler" role="img" aria-label="Next 72 hours at the summit: likely ${r0(x.p10)} to ${r0(x.p90)} inches, about ${r0(x.avg)}">
       <line class="base" x1="${L}" x2="${R}" y1="${base}" y2="${base}"/>${ticks.join("")}
       <rect class="rng" x="${X(x.p10).toFixed(1)}" y="${base - 16}" width="${Math.max(6, X(x.p90) - X(x.p10)).toFixed(1)}" height="13" rx="6.5"><title>Likely range ${r0(x.p10)} to ${r0(x.p90)} inches</title></rect>
-      ${b.models.map((m) => `<circle class="mdot" cx="${X(m.p50).toFixed(1)}" cy="${base - 9.5}" r="4.5"><title>${esc(m.name)}: about ${r0(m.p50)}"</title></circle>`).join("")}
-      ${skier(X(x.p50), base - 19, 1.9)}
+      ${b.models.map((m) => `<circle class="mdot" cx="${X(m.avg).toFixed(1)}" cy="${base - 9.5}" r="4.5"><title>${esc(m.name)}: about ${r0(m.avg)}"</title></circle>`).join("")}
+      ${skier(X(x.avg), base - 19, 1.9)}
     </svg>
     <div class="chips"><span class="chips-k">Chance of at least</span><div class="chip-row">${chips}</div></div>
-    <p class="models-line">${b.models.map((m) => `<span>${esc(m.name)} <b>${r0(m.p50)}"</b></span>`).join("")}</p>`;
+    <p class="models-line">${b.models.map((m) => `<span>${esc(m.name)} <b>${r0(m.avg)}"</b></span>`).join("")}</p>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -2399,12 +2430,12 @@ function renderCountdown(ctx) {
   let html;
   if (big) {
     const [d, x] = big, n = dcount(d);
-    html = `<span class="cd-n">${n === 0 ? "Today" : n === 1 ? "1 day" : `${n} days`}</span><span>Next 6"+ day at the summit: <b>${dn(d)}</b>, ${pct(x.prob(6))} chance (most likely ${r0(x.p50)}").</span>`;
+    html = `<span class="cd-n">${n === 0 ? "Today" : n === 1 ? "1 day" : `${n} days`}</span><span>Next 6"+ day at the summit: <b>${dn(d)}</b>, ${pct(x.prob(6))} chance (about ${r0(x.avg)}").</span>`;
   } else {
-    const snow = days.find(([, x]) => x.prob(1) >= 0.4 || x.p50 >= 1);
+    const snow = days.find(([, x]) => x.prob(1) >= 0.4 || x.avg >= 1);
     if (snow) {
       const [d, x] = snow, n = dcount(d);
-      html = `<span class="cd-n">${n === 0 ? "Today" : n === 1 ? "1 day" : `${n} days`}</span><span>No 6"+ day in sight. Next snow: <b>${dn(d)}</b>, about ${r0(x.p50)}" (${pct(x.prob(1))} chance of 1"+).</span>`;
+      html = `<span class="cd-n">${n === 0 ? "Today" : n === 1 ? "1 day" : `${n} days`}</span><span>No 6"+ day in sight. Next snow: <b>${dn(d)}</b>, about ${r0(x.avg)}" (${pct(x.prob(1))} chance of 1"+).</span>`;
     } else html = `<span class="cd-n">Dry</span><span>No real snow in the summit forecast for the week.</span>`;
   }
   el.innerHTML = html;
@@ -2563,7 +2594,7 @@ async function main(isRefresh = false) {
   await Promise.all([...omTasks, ...obsTasks, ...ensTasks]);
   for (const id of Object.keys(ctx.ens || {})) {
     const now = ctx.om[id] ? ctx.om[id].current.time : new Date().toLocaleString("sv-SE", { timeZone: CONFIG.tz }).replace(" ", "T");
-    try { ctx.blend[id] = blend(ctx.ens[id], now); } catch (e) { console.warn("Blend", id, e); }
+    try { ctx.blend[id] = blend(ctx.ens[id], now); if (ctx.om[id]) applyBlend(ctx.om[id], ctx.blend[id]); } catch (e) { console.warn("Blend", id, e); }
   }
   if (!Object.keys(ctx.blend).length) ctx.blend = null;
   renderPowder(ctx);

@@ -24,8 +24,12 @@ SNOTEL = [  # id, name, zone, elevation_ft
 ]
 SNOTEL_URL = ("https://wcc.sc.egov.usda.gov/reportGenerator/view_csv/customSingleStationReport/daily/"
               "{id}|id=\"\"|name/-7,0/WTEQ::value,SNWD::value,PREC::value,TOBS::value")
-OM_URL = ("https://api.open-meteo.com/v1/forecast?latitude=40.4487&longitude=-106.7469&elevation=3144"
-          "&daily=snowfall_sum&precipitation_unit=inch&timezone=America%2FDenver&forecast_days=3")
+# Summit snow forecast: the same blend and formula as app.js (fetchEnsemble, snowFromWater), so the summary matches the page.
+# Water comes from the mid-mountain grid cell, temperature is set to the summit's elevation.
+ENS_URL = ("https://ensemble-api.open-meteo.com/v1/ensemble?latitude=40.4531&longitude=-106.7713&elevation=3144"
+           "&cell_selection=nearest&hourly=precipitation,temperature_2m&models=ecmwf_ifs025,gfs025,icon_seamless,gem_global"
+           "&forecast_days=5&precipitation_unit=inch&temperature_unit=fahrenheit&timezone=America%2FDenver")
+SUMMIT_SNOW_FACTOR = 1.25
 
 
 def fetch(url, timeout=30):
@@ -300,20 +304,32 @@ def summary(resort, fc):
     return {"text": " ".join(parts) or None, "storm_alert": storm}
 
 
-def forecast():
-    j = json.loads(fetch(OM_URL))
-    return [num(x) or 0 for x in j["daily"]["snowfall_sum"]]
+def snow_from_water(water, temp_f):
+    """Inches of summit snow from inches of water: 8:1 at 32 F up to 18:1 at 7 F and colder. Keep in step with app.js."""
+    if water is None or temp_f is None or temp_f >= 34:
+        return 0
+    return water * min(18, max(8, 8 + (32 - temp_f) * 0.4)) * SUMMIT_SNOW_FACTOR
 
 
-OM_NEXT24_URL = ("https://api.open-meteo.com/v1/forecast?latitude=40.4487&longitude=-106.7469&elevation=3144"
-                 "&hourly=snowfall&forecast_hours=24&precipitation_unit=inch&timezone=America%2FDenver")
+def forecast(now=None):
+    """Modeled summit snowfall for the next three 24-hour periods: average of all runs, each model counting equally."""
+    h = json.loads(fetch(ENS_URL))["hourly"]
+    hour = (now or datetime.now(TZ)).strftime("%Y-%m-%dT%H:00")
+    start = h["time"].index(hour) + 1
+    models = {}
+    for key, water in h.items():
+        if not key.startswith("precipitation"):
+            continue
+        temps = h[key.replace("precipitation", "temperature_2m")]
+        snow = [snow_from_water(w, t) for w, t in zip(water, temps)]
+        model = re.sub(r"^precipitation(_member\d+)?_", "", key)
+        models.setdefault(model, []).append([sum(snow[start + 24 * n:start + 24 * (n + 1)]) for n in range(3)])
+    return [sum(sum(r[n] for r in runs) / len(runs) for runs in models.values()) / len(models) for n in range(3)]
 
 
 def forecast_next24():
     """Modeled summit snowfall for the next 24 hours from this run, saved so tomorrow's report can be compared to it."""
-    j = json.loads(fetch(OM_NEXT24_URL))
-    return round(sum(num(x) or 0 for x in j["hourly"]["snowfall"]), 1)
-
+    return round(forecast()[0], 1)
 
 
 # ---------------------------------------------------------------- history
