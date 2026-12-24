@@ -42,9 +42,9 @@
     "report_text": "At Mid Mountain, we\u2019ve had 2.5 new inches of snow in the past 24 hours, with 0.5 inches falling since the mountain closed yesterday. At the Summit, we\u2019ve had 1.5 new inches of snow in the past 24 hours, with 0.5 inches falling since the mountain closed yesterday. Our Mid mountain base is 22 inches, the temperature is 0 degrees, the winds are 3 miles per hour from the northwest, with cloudy skies. The Summit base is 37 inches, the temperature is -5 degrees, the winds 2 miles per hour from the west/southwest. The base temperature is 2 degrees. We will be skiing and riding on 16 lifts, 48 runs, and 169 acres on packed powder snow.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-24T12:09:12-07:00",
-        "temp_f": 17,
-        "wind_chill_f": 17,
+        "observed_at": "2026-12-24T13:24:11-07:00",
+        "temp_f": 21,
+        "wind_chill_f": 21,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
@@ -53,22 +53,22 @@
         "low_f": 10
       },
       "mid_mountain": {
-        "observed_at": "2026-12-24T12:09:12-07:00",
+        "observed_at": "2026-12-24T13:24:11-07:00",
         "temp_f": 11,
-        "wind_chill_f": 6,
-        "wind_mph": 3,
+        "wind_chill_f": 4,
+        "wind_mph": 4,
         "gust_mph": null,
-        "wind_dir": "W",
+        "wind_dir": "WNW",
         "skies": "Sunny",
         "high_f": 10,
         "low_f": 10
       },
       "summit": {
-        "observed_at": "2026-12-24T12:09:12-07:00",
-        "temp_f": 3,
-        "wind_chill_f": -17,
-        "wind_mph": 18,
-        "gust_mph": 28,
+        "observed_at": "2026-12-24T13:24:11-07:00",
+        "temp_f": 8,
+        "wind_chill_f": -12,
+        "wind_mph": 21,
+        "gust_mph": 30,
         "wind_dir": "WSW",
         "skies": "Sunny",
         "high_f": 10,
@@ -337,7 +337,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-24T12:14-07:00"
+    "lifts_checked_at": "2026-12-24T13:29-07:00"
   },
   "snotel": [
     {
