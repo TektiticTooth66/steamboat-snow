@@ -42,35 +42,35 @@
     "report_text": "Our Mid mountain base is 21 inches, the temperature is 18 degrees, the winds are 6 miles per hour from the south/southwest, with partly cloudy skies. The Summit base is 34.5 inches, the temperature is 11 degrees, the winds 6 miles per hour from the west/southwest. The base temperature is 8 degrees. My Christmas gift to you all is that we are nearly doubling the skiable terrain today with the opening of the Four Points and Burgess Creek lifts. We will be skiing and riding on 18 lifts, 78 runs, and 1,158 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with access to 1,100 vertical feet off of Christie Peak Express.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-25T11:54:35-07:00",
-        "temp_f": 22,
-        "wind_chill_f": 15,
-        "wind_mph": 5,
+        "observed_at": "2026-12-25T13:24:35-07:00",
+        "temp_f": 29,
+        "wind_chill_f": 23,
+        "wind_mph": 6,
         "gust_mph": null,
-        "wind_dir": "E",
-        "skies": "Cloudy",
+        "wind_dir": "S",
+        "skies": "Partly Cloudy",
         "high_f": 22,
         "low_f": 10
       },
       "mid_mountain": {
-        "observed_at": "2026-12-25T11:54:35-07:00",
-        "temp_f": 23,
-        "wind_chill_f": 13,
-        "wind_mph": 9,
+        "observed_at": "2026-12-25T13:24:35-07:00",
+        "temp_f": 27,
+        "wind_chill_f": 20,
+        "wind_mph": 6,
         "gust_mph": null,
-        "wind_dir": "SSE",
-        "skies": "Cloudy",
+        "wind_dir": "SSW",
+        "skies": "Partly Cloudy",
         "high_f": 22,
         "low_f": 10
       },
       "summit": {
-        "observed_at": "2026-12-25T11:54:35-07:00",
-        "temp_f": 15,
-        "wind_chill_f": 0,
-        "wind_mph": 14,
+        "observed_at": "2026-12-25T13:24:35-07:00",
+        "temp_f": 18,
+        "wind_chill_f": 2,
+        "wind_mph": 18,
         "gust_mph": 22,
-        "wind_dir": "SW",
-        "skies": "Cloudy",
+        "wind_dir": "SSW",
+        "skies": "Partly Cloudy",
         "high_f": 22,
         "low_f": 10
       }
@@ -361,7 +361,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-25T11:59-07:00"
+    "lifts_checked_at": "2026-12-25T13:26-07:00"
   },
   "snotel": [
     {
