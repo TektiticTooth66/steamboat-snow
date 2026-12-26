@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T12:48:28-07:00",
+  "generated_at": "2026-12-26T16:13:02-07:00",
   "summary": {
     "text": "3 in of new snow at the summit and 3 in at mid-mountain in the last 24 hours. 17 lifts and 84 runs open on packed powder. The summit forecast shows about 1 in over the next 3 days.",
     "storm_alert": false
@@ -42,7 +42,7 @@
     "report_text": "At Mid Mountain, we\u2019ve had 3 new inches of snow in the past 24 hours, with 3 inches falling since the mountain closed yesterday. At the Summit, we\u2019ve had 3 new inches of snow in the past 24 hours, with 3 inches falling since the mountain closed yesterday. Our Mid mountain base is 24 inches, the temperature is 15 degrees, the winds are 4 miles per hour from the NNW, and it\u2019s snowing. The Summit base is 36 inches, the temperature is 10 degrees, the winds are 2 miles per hour from the W, and it\u2019s snowing. The base temperature is 23 degrees. We will be skiing and riding on 18 lifts, 84 runs, and 1234 acres on PP snow.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-26T15:48:38-07:00",
+        "observed_at": "2026-12-26T16:09:38-07:00",
         "temp_f": 31,
         "wind_chill_f": 31,
         "wind_mph": 0,
@@ -53,22 +53,22 @@
         "low_f": 15
       },
       "mid_mountain": {
-        "observed_at": "2026-12-26T15:48:38-07:00",
-        "temp_f": 17,
-        "wind_chill_f": 14,
+        "observed_at": "2026-12-26T16:09:38-07:00",
+        "temp_f": 18,
+        "wind_chill_f": 16,
         "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "WNW",
+        "wind_dir": "ENE",
         "skies": "Sunny",
         "high_f": 16,
         "low_f": 15
       },
       "summit": {
-        "observed_at": "2026-12-26T15:48:38-07:00",
-        "temp_f": 12,
-        "wind_chill_f": -5,
-        "wind_mph": 16,
-        "gust_mph": 19,
+        "observed_at": "2026-12-26T16:09:38-07:00",
+        "temp_f": 14,
+        "wind_chill_f": -2,
+        "wind_mph": 17,
+        "gust_mph": 22,
         "wind_dir": "S",
         "skies": "Cloudy",
         "high_f": 16,
@@ -78,10 +78,10 @@
     "lifts": [
       {
         "name": "Steamboat Gondola",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-26T16:13-07:00"
       },
       {
         "name": "Wild Blue Gondola Lower",
@@ -120,10 +120,10 @@
       },
       {
         "name": "Christie Peak Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed 6 Chair",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-26T16:13-07:00"
       },
       {
         "name": "Elkhead Express",
@@ -197,10 +197,10 @@
       },
       {
         "name": "Thunderhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:35 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-26T16:13-07:00"
       },
       {
         "name": "Bonanza",
@@ -211,10 +211,10 @@
       },
       {
         "name": "Buckaroo Carpet",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-26T16:13-07:00"
       },
       {
         "name": "Easy Rider",
@@ -367,7 +367,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-26T15:50-07:00"
+    "lifts_checked_at": "2026-12-26T16:13-07:00"
   },
   "snotel": [
     {
