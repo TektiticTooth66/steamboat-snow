@@ -42,34 +42,34 @@
     "report_text": "At Mid Mountain, we\u2019ve had 3 new inches of snow in the past 24 hours, with 3 inches falling since the mountain closed yesterday. At the Summit, we\u2019ve had 3 new inches of snow in the past 24 hours, with 3 inches falling since the mountain closed yesterday. Our Mid mountain base is 24 inches, the temperature is 15 degrees, the winds are 4 miles per hour from the NNW, and it\u2019s snowing. The Summit base is 36 inches, the temperature is 10 degrees, the winds are 2 miles per hour from the W, and it\u2019s snowing. The base temperature is 23 degrees. We will be skiing and riding on 18 lifts, 84 runs, and 1234 acres on PP snow.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-26T10:48:38-07:00",
-        "temp_f": 26,
-        "wind_chill_f": 23,
-        "wind_mph": 3,
+        "observed_at": "2026-12-26T12:12:38-07:00",
+        "temp_f": 28,
+        "wind_chill_f": 28,
+        "wind_mph": 0,
         "gust_mph": null,
-        "wind_dir": "SSE",
+        "wind_dir": "N",
         "skies": "Partly Cloudy",
         "high_f": 16,
         "low_f": 15
       },
       "mid_mountain": {
-        "observed_at": "2026-12-26T10:48:38-07:00",
-        "temp_f": 13,
-        "wind_chill_f": 10,
-        "wind_mph": 2,
+        "observed_at": "2026-12-26T12:12:38-07:00",
+        "temp_f": 15,
+        "wind_chill_f": 8,
+        "wind_mph": 4,
         "gust_mph": null,
-        "wind_dir": "WNW",
+        "wind_dir": "NW",
         "skies": "Partly Cloudy",
         "high_f": 16,
         "low_f": 15
       },
       "summit": {
-        "observed_at": "2026-12-26T10:48:38-07:00",
-        "temp_f": 8,
-        "wind_chill_f": 8,
-        "wind_mph": null,
-        "gust_mph": null,
-        "wind_dir": null,
+        "observed_at": "2026-12-26T12:12:38-07:00",
+        "temp_f": 10,
+        "wind_chill_f": -8,
+        "wind_mph": 19,
+        "gust_mph": 25,
+        "wind_dir": "WNW",
         "skies": "Cloudy",
         "high_f": 16,
         "low_f": 15
@@ -367,7 +367,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-26T10:50-07:00"
+    "lifts_checked_at": "2026-12-26T12:18-07:00"
   },
   "snotel": [
     {
