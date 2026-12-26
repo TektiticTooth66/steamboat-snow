@@ -39,6 +39,7 @@ const CONFIG = {
     },
   ],
   weekZones: ["summit", "mid_mountain"],
+  forecastDays: 10,
   resortFeed: { url: "https://mtnpowder.com/feed?resortId=6", everyMs: 2 * 60e3 },
   autoRefreshMs: 15 * 60e3, // full reload of every source while the page is visible
   links: {
@@ -198,7 +199,7 @@ async function fetchOpenMeteo(zone) {
     wind_speed_unit: "mph",
     precipitation_unit: "inch",
     past_days: "3",
-    forecast_days: "7",
+    forecast_days: String(CONFIG.forecastDays),
     current: "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall,cloud_cover",
     hourly: "temperature_2m,apparent_temperature,snowfall,precipitation,snow_depth,freezing_level_height,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,precipitation_sum,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset",
@@ -1303,7 +1304,7 @@ function renderLadder(ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// 7-day forecast, storm and wind, NWS text, cams
+// 10-day forecast, storm and wind, NWS text, cams
 // ---------------------------------------------------------------------------
 function renderWeek(ctx) {
   const id = "summit", baseId = "mid_mountain";
@@ -1312,9 +1313,9 @@ function renderWeek(ctx) {
   if (!om) { $("week").innerHTML = `<p class="empty">Forecast unavailable right now.</p>`; return; }
   const d = om.daily, start = Math.max(0, om.todayIndex);
   const bz = ctx.blend && ctx.blend[id], bb = ctx.blend && ctx.blend[baseId];
-  const top = Math.max(4, ...d.snowfall_sum.slice(start, start + 7).filter(isNum));
-  const wtop = bz ? Math.max(2, ...d.time.slice(start, start + 7).map((t) => (bz.daily[t] ? bz.daily[t].p90 : 0))) : 1;
-  const days = d.time.slice(start, start + 7).map((t, k) => {
+  const top = Math.max(4, ...d.snowfall_sum.slice(start, start + CONFIG.forecastDays).filter(isNum));
+  const wtop = bz ? Math.max(2, ...d.time.slice(start, start + CONFIG.forecastDays).map((t) => (bz.daily[t] ? bz.daily[t].p90 : 0))) : 1;
+  const days = d.time.slice(start, start + CONFIG.forecastDays).map((t, k) => {
     const i = start + k;
     const name = k === 0 ? "Today" : new Date(`${t}T12:00:00`).toLocaleDateString("en-US", { weekday: "short" });
     const [desc, ic] = wmo(d.weather_code[i]);
@@ -1324,7 +1325,7 @@ function renderWeek(ctx) {
     const baseSn = bb && bb.daily[t] ? bb.daily[t].avg : (bi >= 0 ? ob.daily.snowfall_sum[bi] : null);
     const baseHi = bi >= 0 ? ob.daily.temperature_2m_max[bi] : null;
     return `<button type="button" class="day" data-zone="${id}" data-i="${i}" aria-expanded="false" aria-controls="detail-${id}" title="${esc(desc)}: tap for hour by hour">
-        <span class="dname">${name}</span>
+        <span class="dname">${name} <small>${+t.slice(8)}</small></span>
         ${icon(ic, "ic dicon")}
         <span class="dtemps"><b>${fmtF(d.temperature_2m_max[i])}</b> ${fmtF(d.temperature_2m_min[i])}</span>
         ${bd ? dayRange(bd, wtop) : `<span class="dsnow-bar"><i style="height:${isNum(sn) ? Math.min(100, (sn / top) * 100) : 0}%"></i></span>
@@ -1648,7 +1649,7 @@ async function fetchEnsemble(zone) {
   const at = CONFIG.zones.find((z) => z.id === "mid_mountain");
   const p = new URLSearchParams({
     latitude: at.lat, longitude: at.lon, elevation: (zone.elevFt / FT_PER_M).toFixed(0),
-    hourly: "precipitation,temperature_2m", models: Object.keys(ENS_MODELS).join(","), forecast_days: "7",
+    hourly: "precipitation,temperature_2m", models: Object.keys(ENS_MODELS).join(","), forecast_days: String(CONFIG.forecastDays),
     cell_selection: "nearest",
     precipitation_unit: "inch", temperature_unit: "fahrenheit", timezone: CONFIG.tz,
   });
@@ -1659,7 +1660,7 @@ async function fetchEnsemble(zone) {
     if (!k.startsWith("precipitation")) continue;
     const model = ENS_KEYS[k.replace(/^precipitation(_member\d+)?_/, "")];
     const temps = d.hourly[k.replace("precipitation", "temperature_2m")];
-    if (model && temps) runs.push({ model, v: arr.map((w, i) => snowFromWater(w, temps[i], zone)), water: arr.map((w) => (isNum(w) ? w * (zone.snowFactor || 1) : 0)) });
+    if (model && temps) runs.push({ model, has: arr.map((w, i) => isNum(w) && isNum(temps[i])), v: arr.map((w, i) => snowFromWater(w, temps[i], zone)), water: arr.map((w) => (isNum(w) ? w * (zone.snowFactor || 1) : 0)) });
   }
   if (!runs.length) throw new Error("no ensemble runs");
   const per = {};
@@ -1700,15 +1701,25 @@ function blend(ens, nowTime) {
   for (let h = 1; h <= 48; h++) cum48.push(dist(ens, (r) => sum(r.v, i0 + 1, i0 + 1 + h)));
   const days = {};
   ens.time.forEach((t, k) => { const d = t.slice(0, 10); (days[d] = days[d] || []).push(k); });
-  const daily = {};
-  for (const [d, ks] of Object.entries(days)) daily[d] = dist(ens, (r) => ks.reduce((a, k) => a + r.v[k], 0));
+  // Models end at different ranges (the German one after about 7.5 days). A day uses only the runs that cover all
+  // of it, so a model that has run out isn't counted as "no snow".
+  const cover = {}, daily = {};
+  for (const [d, ks] of Object.entries(days)) {
+    const runs = ens.runs.filter((r) => ks.every((k) => r.has[k]));
+    if (!runs.length) continue; // the page falls back to the single forecast for this day
+    cover[d] = { runs, tot: runs.reduce((a, r) => a + r.w, 0) };
+    daily[d] = dist({ runs }, (r) => ks.reduce((a, k) => a + r.v[k], 0));
+  }
   const models = Object.keys(ens.models).map((m) => {
     const rs = ens.runs.filter((r) => r.model === m).map((r) => ({ x: sum(r.v, i0 + 1, i0 + 73), w: 1 }));
     return { name: ENS_MODELS[m], runs: rs.length, avg: rs.reduce((a, x) => a + x.x, 0) / rs.length };
   });
-  const hourly = Object.fromEntries(ens.time.map((t, k) => [t, ens.runs.reduce((a, r) => a + r.v[k] * r.w, 0)]));
+  const hourly = Object.fromEntries(ens.time.filter((t) => cover[t.slice(0, 10)]).map((t) => {
+    const k = ens.time.indexOf(t), c = cover[t.slice(0, 10)];
+    return [t, c.runs.reduce((a, r) => a + r.v[k] * r.w, 0) / c.tot];
+  }));
   const water = {};
-  for (const [d, ks] of Object.entries(days)) water[d] = ens.runs.reduce((a, r) => a + r.w * ks.reduce((t, k) => t + r.water[k], 0), 0);
+  for (const [d, c] of Object.entries(cover)) water[d] = c.runs.reduce((a, r) => a + r.w * days[d].reduce((t, k) => t + r.water[k], 0), 0) / c.tot;
   return { hourly, water, next72, cum48, daily, models, runs: ens.runs.length };
 }
 const r0 = (v) => (v < 0.95 ? (v < 0.05 ? "0" : roundIn(v, 1)) : String(Math.round(v)));
@@ -1869,6 +1880,10 @@ function renderCrowd(ctx) {
     <div class="crowd-why">${c.why.length ? `${esc(c.why.join(", ").replace(/^./, (x) => x.toUpperCase()))}. ` : "Weekday, no holiday, under 3\" new. "}${esc(tip)}</div>`;
 }
 
+function dayName(date, ahead) { // from a week out the weekday alone is ambiguous, so add the date
+  return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", ahead >= 7 ? { weekday: "long", month: "short", day: "numeric" } : { weekday: "long" });
+}
+
 // ---------------------------------------------------------------------------
 // Storm tracker: the resort's running storm total, what the models still expect, and forecast vs what fell
 // ---------------------------------------------------------------------------
@@ -1877,7 +1892,7 @@ function nextSnowDay(om) {
   const d = om.daily, start = Math.max(0, om.todayIndex);
   for (let i = start; i < d.time.length; i++) {
     if (isNum(d.snowfall_sum[i]) && d.snowfall_sum[i] >= 1) {
-      const name = i === start ? "today" : new Date(`${d.time[i]}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
+      const name = i === start ? "today" : dayName(d.time[i], i - start);
       return { name, amount: d.snowfall_sum[i], i };
     }
   }
@@ -2423,7 +2438,7 @@ function renderCountdown(ctx) {
   if (!b) { el.hidden = true; return; }
   const today = new Date().toLocaleString("sv-SE", { timeZone: CONFIG.tz }).slice(0, 10);
   const days = Object.entries(b.daily).filter(([d]) => d >= today).sort(([a], [c]) => (a < c ? -1 : 1));
-  const dn = (d) => (d === today ? "today" : new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" }));
+  const dn = (d) => (d === today ? "today" : dayName(d, dcount(d)));
   const big = days.find(([, x]) => x.prob(6) >= 0.2);
   const pct = (p) => `${Math.round(p * 100)}%`;
   const dcount = (d) => Math.round((Date.parse(`${d}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 864e5);
@@ -2436,7 +2451,7 @@ function renderCountdown(ctx) {
     if (snow) {
       const [d, x] = snow, n = dcount(d);
       html = `<span class="cd-n">${n === 0 ? "Today" : n === 1 ? "1 day" : `${n} days`}</span><span>No 6"+ day in sight. Next snow: <b>${dn(d)}</b>, about ${r0(x.avg)}" (${pct(x.prob(1))} chance of 1"+).</span>`;
-    } else html = `<span class="cd-n">Dry</span><span>No real snow in the summit forecast for the week.</span>`;
+    } else html = `<span class="cd-n">Dry</span><span>No real snow in the summit forecast for the next 10 days.</span>`;
   }
   el.innerHTML = html;
   el.hidden = false;

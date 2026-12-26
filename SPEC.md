@@ -55,13 +55,13 @@ Look: trail-map signage. Alpine navy header with a ridge line, white panels with
 6c. **Storm tracker**: when the resort's storm total is above 0 and snow fell in 48 h or more is coming: storm total, last 24/48 h, and modeled snow until the next 12-hour dry spell. Otherwise the next day with 1"+ forecast. Below it, "forecast vs what fell": history.json `fc_next24_in` (Open-Meteo summit next 24 h, saved each run) against the next morning's resort summit 24 h.
 6c2. **Measured snow quality** (in the storm tracker): for each SNOTEL station, add up depth and water gains on the days in the last 5 when both rose; with 3"+ of depth, ratio = depth / water. Mean of stations: 15:1+ "Champagne", 10–15 average, under 10 dense. The powder meter adds +1 at 15:1+ or −1 under 9:1 when there is 2"+ new.
 6d. **Crowd hint** (top of Lifts and runs): an estimate, labeled as one. +2 weekend, +2 holiday period (Dec 19–Jan 4, MLK and Presidents' weekends, Thanksgiving weekend, Mar 7–29), +2 for 6"+ new (+1 for 3"+), +1 if under half the lifts are open, −1 at summit ≤ −5°F. Quiet 0, Moderate 1–2, Busy 3–4, Very busy 5+.
-7. **7-day forecast** for summit and base with icons and, per day, a vertical range bar from the blend (middle 80%, median tick, skier), the likely range and the chance of 1"+ (falls back to the single-model bar when the blend fails). Tapping a day opens a detail panel: high/low and coldest feels-like, snow (lift hours vs before 9 a.m.), peak gust and time, strongest wind, freezing level range, cloud and precipitation hours, sunrise/sunset, water, an hourly snow + temperature chart, a 3-hourly table, and the NWS text for that day (town point).
+7. **10-day forecast** for summit and mid-mountain with icons and, per day, a vertical range bar from the blend (middle 80%, median tick, skier), the likely range and the chance of 1"+ (falls back to the single-model bar when the blend fails). Tapping a day opens a detail panel: high/low and coldest feels-like, snow (lift hours vs before 9 a.m.), peak gust and time, strongest wind, freezing level range, cloud and precipitation hours, sunrise/sunset, water, an hourly snow + temperature chart, a 3-hourly table, and the NWS text for that day (town point).
 8. **This season** (stations drawn as layered, gradient-filled ridges with monotone-cubic curves; daily SNOTEL depth softened with a 1-2-1 average to remove sensor jitter, latest point unchanged, and the chart says so) (also a "snow by day" calendar: resort summit 24 h where history.json has it, Tower SNOTEL daily depth gain before that, dashed): SNOTEL snow depth since Oct 1 for three stations plus the resort's summit base by day, and snow water vs the 1991–2020 median.
 9. **Wind and storm**: peak summit gust (lift holds), freezing level, Open-Meteo vs NWS town snow.
 10. **Snow cams**: both resort YouTube streams, muted autoplay.
 11. **NWS forecast text** (folded), **Other reports** links (resort, CAIC, COtrip, OpenSnow, NWS, SNOTEL), footer credits.
 
-Friendly look (2026-12-18): rounded panels with a soft shadow, a round icon badge on each heading, a chairlift in the header, a little skier (filled figure: red jacket, helmet and goggles, bent knees, poles, two skis with tips, snow spray; tilted to the slope and facing downhill on rising lines) on the snowpack graphic, the season chart, the outlook bar, the 48-hour running total and the 7-day range bars.
+Friendly look (2026-12-18): rounded panels with a soft shadow, a round icon badge on each heading, a chairlift in the header, a little skier (filled figure: red jacket, helmet and goggles, bent knees, poles, two skis with tips, snow spray; tilted to the slope and facing downhill on rising lines) on the snowpack graphic, the season chart, the outlook bar, the 48-hour running total and the 10-day range bars.
 
 Theme: a header switch cycles Auto (follows the device's light/dark setting), Light and Dark, saved in localStorage.
 
@@ -75,7 +75,7 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
 - **Wind on the mountain**: a pennant on the summit stake (length and droop from summit gust, pointing downwind) and animated wind streaks when gusts are 15+ mph. The Wind tile lists exposed upper lifts (our list: Storm Peak, Sunshine, Morningside, Pony Express, Four Points, Gondola, filtered to lifts in the resort feed) when 48 h gusts reach 32+ mph.
 - **Last season**: `history.json.last_season` (Tower SNWD and WTEQ, last season's Oct 1 to 30 days past today's date, one extra NRCS request per run) drawn as a dashed ghost ridge, plus "X more/less than this date last season". NRCS publishes no depth median, so "normal" stays on the water bars.
 - **Page snowfall**: a canvas behind the panels while it's snowing at the summit; a one-time burst of flakes when the powder meter is 7+. Off with prefers-reduced-motion. `?fx=snow` / `?fx=powder` force them for testing.
-- **Phones**: the 7-day strip scrolls sideways with snap; tapping a day opens a bottom sheet (drag down, tap outside, Esc or Close).
+- **Phones**: the 10-day strip scrolls sideways with snap; tapping a day opens a bottom sheet (drag down, tap outside, Esc or Close).
 - **Refresh**: header Refresh button, pull down at the top on a phone, and automatically when the tab comes back after 30+ minutes. The header line reads "Checked HH:MM MT · daily data from …" and turns amber if the daily data is over 30 hours old, missing, or a forecast failed.
 
 ### Round 10: mountain graphic (2026-12-18)
@@ -107,7 +107,7 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
   wind_speed_unit=mph
   precipitation_unit=inch
   past_days=3
-  forecast_days=7
+  forecast_days=10
   current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall,cloud_cover
   hourly=temperature_2m,snowfall,snow_depth,freezing_level_height,wind_gusts_10m,weather_code
   daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum,wind_gusts_10m_max
@@ -117,8 +117,8 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
 - `models` defaults to best match. Optional later: compare against an NBM or HRRR run via `models=` (**VERIFY** the exact model ids on the docs page).
 
 ### 5.3 Ensemble blend ("our blend", added 2026-12-18)
-- Endpoint: `https://ensemble-api.open-meteo.com/v1/ensemble` (keyless, CORS `*`, same terms as 5.1). One request per zone (summit, mid-mountain): `hourly=precipitation,temperature_2m`, `cell_selection=nearest`, both at the mid-mountain lat/lon (the summit point sits on a cell edge and the Canadian model there reads the dry cell east of the divide), `models=ecmwf_ifs025,gfs025,icon_seamless,gem_global`, `forecast_days=8`, each zone's own elevation, same units/timezone as 5.1. Snow (changed 2026-12-24) = water × ratio, 8:1 at 32°F rising to 18:1 at 7°F and colder, zero at 34°F and up; summit × 1.25 (`snowFactor`). Open-Meteo's own `snowfall` is a flat 7:1 and is not used. The headline is the average of all runs, and `applyBlend` puts it into every hourly/daily/next-N-hours snow amount for that zone. `scripts/update_data.py` uses the same formula (`snow_from_water`); change both together. The 1.25 rests on about two weeks of stake readings: re-check it against `history.json`.
-- That is 143 runs: ECMWF 51, GFS 31, ICON 40, GEM 21. Response keys use different suffixes from the request names: `precipitation_member01_ecmwf_ifs025_ensemble`, `..._ncep_gefs025`, `..._icon_seamless_eps`, `..._gem_global_ensemble` (the control run has no `_memberNN`). Map them in `ENS_KEYS`.
+- Endpoint: `https://ensemble-api.open-meteo.com/v1/ensemble` (keyless, CORS `*`, same terms as 5.1). One request per zone (summit, mid-mountain): `hourly=precipitation,temperature_2m`, `cell_selection=nearest`, both at the mid-mountain lat/lon (the summit point sits on a cell edge and the Canadian model there reads the dry cell east of the divide), `models=ecmwf_ifs025,gfs025,icon_seamless,gem_global`, `forecast_days=10`, each zone's own elevation, same units/timezone as 5.1. Snow (changed 2026-12-24) = water × ratio, 8:1 at 32°F rising to 18:1 at 7°F and colder, zero at 34°F and up; summit × 1.25 (`snowFactor`). Open-Meteo's own `snowfall` is a flat 7:1 and is not used. The headline is the average of all runs, and `applyBlend` puts it into every hourly/daily/next-N-hours snow amount for that zone. `scripts/update_data.py` uses the same formula (`snow_from_water`); change both together. The 1.25 rests on about two weeks of stake readings: re-check it against `history.json`.
+- That is 143 runs: ECMWF 51, GFS 31, ICON 40, GEM 21. Response keys use different suffixes from the request names: `precipitation_member01_ecmwf_ifs025_ensemble`, `..._ncep_gefs025`, `..._icon_seamless_eps`, `..._gem_global_ensemble` (the control run has no `_memberNN`). Map them in `ENS_KEYS`. Models end at different ranges (ICON after about 7.5 days), so each day uses only the runs that cover all of its hours, reweighted.
 - Weighting: each model counts equally (each run weighs 1 / models / runs in that model), so ECMWF's 51 runs don't drown out GEM's 21.
 - Outputs: next 72 h total p10/average/p90 and P(≥1, 3, 6, 12"); each model's average; cumulative next-48 h p10/average/p90 by hour; per local day p10/average/p90 and P(≥1").
 - Confidence (spread = p90 − p10 of the 72 h total): "Models agree: quiet" when p90 < 0.5"; "Models agree" ≤ 2"; "Some disagreement" ≤ 6"; else "Models disagree a lot".
@@ -256,7 +256,7 @@ Later option: read the stake cams (needs a vision model or a browser plus image 
 ## 8. Build order
 
 1. Scaffold the files and zone config. Commit `data.sample.json` that matches section 6.1.
-2. Open-Meteo zone cards and the 7-day strip.
+2. Open-Meteo zone cards and the 10-day strip.
 3. NWS alerts banner, written forecast, town observation, gridpoint snowfall comparison.
 4. `data.json` loading: summary, resort anchors, SNOTEL, webcam, flags, with stale and missing handling.
 5. Elevation gap chart, storm and wind panel.

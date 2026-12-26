@@ -231,16 +231,17 @@ html[data-theme="dark"] .sample-banner strong { color: #fff6d6; }
   .bar72 i { display: block; height: 100%; background: #7fa9d6; }
 }
 
-/* 7-day */
+/* 10-day */
 .week-zone + .week-zone { margin-top: 16px; }
 .week-zone h3 { font-size: 1.1rem; text-transform: uppercase; color: var(--strong); margin-bottom: 6px; }
 .week-zone h3 span { color: var(--muted); font-weight: 600; font-size: .85rem; }
-.days { display: grid; grid-template-columns: repeat(7, minmax(64px, 1fr)); gap: 4px; overflow-x: auto; }
+.days { display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 4px; overflow-x: auto; }
 .day { text-align: center; background: var(--soft); border-radius: 10px; padding: 8px 4px; border: 2px solid transparent; font: inherit; color: inherit; cursor: pointer; display: block; width: 100%; }
 .day:hover { border-color: var(--line); }
 .day.sel { border-color: var(--blue); background: var(--card); }
 .day > span { display: block; }
 .dname { font: 700 .82rem var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+.dname small { font-size: .9em; font-weight: 600; color: var(--muted); }
 .dicon { width: 30px; height: 30px; margin: 4px auto 2px; display: block; color: var(--ink-2); }
 .dtemps { font-size: .82rem; color: var(--muted); }
 .dtemps b { color: var(--text); }
@@ -396,7 +397,7 @@ html[data-theme="dark"] .pt.minus { color: #ff8f7a; }
 .fvm td:nth-child(2), .fvm td:nth-child(3) { font: 700 1.05rem var(--cond); }
 .fvm .ok { color: var(--measured); } .fvm .more { color: var(--blue); } .fvm .less { color: var(--amber); }
 
-/* 7-day detail */
+/* 10-day detail */
 .day-detail { margin-top: 8px; border: 1px solid var(--line); border-top: 4px solid var(--blue); border-radius: 12px; padding: 12px; background: var(--card); }
 .dd-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 10px; }
 .dd-head h4 { margin: 0; font: 700 1.2rem var(--cond); text-transform: uppercase; color: var(--strong); }
@@ -643,7 +644,7 @@ html[data-theme="dark"] .snowfx { color: #e6eef7; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .snowfx { color: #e6eef7; } }
 main.wrap, footer, .hero { position: relative; z-index: 1; }
 
-/* Swipeable 7-day on phones */
+/* Swipeable 10-day on phones */
 @media (max-width: 700px) {
   .days { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 6px; padding-bottom: 6px; -webkit-overflow-scrolling: touch;
     mask-image: linear-gradient(90deg, #000 85%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); }
@@ -758,7 +759,7 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 
 /* ===========================================================================
    Cleanup round: big day label in the title, jump bar, four chapters,
-   folded empty sections, compact lifts and 7-day.
+   folded empty sections, compact lifts and 10-day.
    =========================================================================== */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
@@ -837,7 +838,7 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 .crowd { align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
 .crowd-level { text-transform: none; letter-spacing: .01em; font-size: 1rem; }
 
-/* 7-day: one row, summit on top, base on the bottom line */
+/* 10-day: one row, summit on top, base on the bottom line */
 .week-k { font: 600 .9rem var(--cond); letter-spacing: .02em; color: var(--muted); margin-bottom: 8px; }
 .dbase { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); font: 600 .78rem var(--cond); color: var(--text); white-space: nowrap; }
 .dbase span { color: var(--muted); font-weight: 600; }
@@ -865,18 +866,20 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 .resort-words.clamped p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .more-btn { display: block; background: none; border: 0; padding: 4px 0 8px; font: 600 .9rem "Barlow", sans-serif; color: var(--blue); cursor: pointer; }
 
-/* 7-day on phones: one row per day */
+/* 10-day on phones: one row per day */
 @media (max-width: 700px) {
   .days { mask-image: none; -webkit-mask-image: none; display: grid; grid-template-columns: 1fr; overflow: visible; scroll-snap-type: none; gap: 4px; padding-bottom: 0; }
-  .day { flex: none; margin-right: 0 !important; display: grid; grid-template-columns: 3.1rem 28px 1fr 2.6rem 3.6rem 5.4rem; align-items: center; column-gap: 6px; text-align: left; padding: 7px 10px; }
+  .day { flex: none; margin-right: 0 !important; display: grid; grid-template-columns: 3.1rem 28px 1fr 2.5rem 3.1rem 5.2rem; align-items: center; column-gap: 6px; text-align: left; padding: 7px 10px; }
   .day > span { display: block; }
   .day .dname { font-weight: 700; }
+  .day .dtemps { white-space: nowrap; }
   .day .dicon { width: 26px; height: 26px; margin: 0; }
   .day .drange, .day .dsnow-bar, .day .drng { display: none; }
   .day .dsnow { text-align: right; font-size: 1.1rem; }
   .day .dprob { text-align: left; }
   .day .dbase { margin: 0; padding: 0; border: 0; text-align: right; }
 }
+@media (max-width: 380px) { .day { column-gap: 3px; padding: 7px 6px; } .day .dtemps { font-size: .78rem; } }
 
 .nws-wrap:not([open]) > summary { border-bottom: 0; padding-bottom: 0; }
 
