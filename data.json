@@ -42,9 +42,9 @@
     "report_text": "At Mid Mountain, we\u2019ve had 0.5 new inch of snow in the past 24 hours, with 0.5inches falling since the mountain closed yesterday. At the Summit, we\u2019ve had 1 new inch of snow in the past 24 hours, with 0 inches falling since the mountain closed yesterday. Our Mid mountain base is 22 inches, the temperature is 27 degrees, the winds are 7 miles per hour from the SSW, with cloudy skies. The Summit base is 36 inches, the temperature is 21 degrees, the winds are 7 miles per hour from the WSW, with cloudy skies. The base temperature is 13 degrees. We will be skiing and riding on 20 lifts, 104 runs, and 1458 acres on PP snow.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-27T11:07:26-07:00",
-        "temp_f": 20,
-        "wind_chill_f": 20,
+        "observed_at": "2026-12-27T12:22:26-07:00",
+        "temp_f": 24,
+        "wind_chill_f": 24,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
@@ -53,24 +53,24 @@
         "low_f": 11
       },
       "mid_mountain": {
-        "observed_at": "2026-12-27T11:07:26-07:00",
-        "temp_f": 17,
-        "wind_chill_f": 9,
-        "wind_mph": 5,
+        "observed_at": "2026-12-27T12:22:26-07:00",
+        "temp_f": 18,
+        "wind_chill_f": 16,
+        "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "NNW",
+        "wind_dir": "WNW",
         "skies": "Cloudy",
         "high_f": 19,
         "low_f": 11
       },
       "summit": {
-        "observed_at": "2026-12-27T11:07:26-07:00",
-        "temp_f": 9,
-        "wind_chill_f": -7,
-        "wind_mph": 13,
-        "gust_mph": 18,
-        "wind_dir": "W",
-        "skies": "Unknown",
+        "observed_at": "2026-12-27T12:22:26-07:00",
+        "temp_f": 12,
+        "wind_chill_f": -6,
+        "wind_mph": 20,
+        "gust_mph": 28,
+        "wind_dir": "SW",
+        "skies": "Cloudy",
         "high_f": 19,
         "low_f": 11
       }
@@ -385,7 +385,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-27T11:14-07:00"
+    "lifts_checked_at": "2026-12-27T12:28-07:00"
   },
   "snotel": [
     {
