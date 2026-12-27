@@ -1,5 +1,5 @@
 /* Steamboat Snow Report
- * Live in the browser: Open-Meteo (modeled, per elevation zone) and NWS (alerts, forecast, observations).
+ * Live in the browser: Open-Meteo (modeled, per elevation zone) and NWS (alerts, forecast, observations, and the backup when Open-Meteo is down).
  * Also live: the resort report (snow, lifts, runs, stations) from its public feed (mtnpowder.com), rechecked every 2 minutes while the page is open.
  * Daily file: data.json, written each morning by a GitHub Actions job (scripts/update_data.py: resort report, SNOTEL, summary).
  * No API keys. See SPEC.md and CLAUDE.md.
@@ -120,10 +120,10 @@ async function getJSON(url, { headers = {}, retries = 1, timeoutMs = 15000, cach
     try {
       const res = await fetch(url, { headers, signal: ctrl.signal, cache: cache || "no-cache" }); // always ask the source, so Refresh is real
       if (res.status === 404) { const e = new Error("not found"); e.status = 404; throw e; }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) { const e = new Error(`HTTP ${res.status}`); e.status = res.status; throw e; }
       return await res.json();
     } catch (err) {
-      if (err.status === 404 || attempt >= retries) throw err;
+      if (err.status === 404 || err.status === 429 || attempt >= retries) throw err; // 429: over a limit, a quick retry only adds to it
       await new Promise((r) => setTimeout(r, 5000));
     } finally {
       clearTimeout(t);
@@ -189,6 +189,38 @@ const levelSign = (svg) => `<svg class="sign" viewBox="0 0 18 18" aria-hidden="t
 // ---------------------------------------------------------------------------
 // Open-Meteo (modeled), one request per zone at that zone's elevation
 // ---------------------------------------------------------------------------
+// Forecasts are kept in the browser: a copy under 10 minutes old is reused (saves Open-Meteo calls), and one under
+// 6 hours old covers an outage. With neither, the zone falls back to the National Weather Service grid.
+const OM_REUSE_MS = 10 * 60e3, OM_KEEP_MS = 6 * 3.6e6;
+async function fetchForecast(zone, force) {
+  const key = `om1:${zone.id}`;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch { /* ignore */ }
+  const age = saved ? Date.now() - saved.t : Infinity;
+  const fromSaved = () => summarizeOpenMeteo(atThisHour(saved.d), zone);
+  if (!force && age < OM_REUSE_MS) { try { return fromSaved(); } catch { /* fetch instead */ } }
+  try {
+    const d = await fetchOpenMeteo(zone);
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
+    return summarizeOpenMeteo(d, zone);
+  } catch (e) {
+    console.warn("Open-Meteo", zone.id, e);
+    if (age < OM_KEEP_MS) { try { return { ...fromSaved(), savedAt: saved.t }; } catch { /* use the backup */ } }
+    return { ...summarizeOpenMeteo(await nwsGridForecast(zone), zone), source: "nws" };
+  }
+}
+const omSource = (om) => (om && om.source === "nws" ? "National Weather Service" : "Open-Meteo");
+const localNow = () => new Date().toLocaleString("sv-SE", { timeZone: CONFIG.tz }).replace(" ", "T");
+
+// Sets d.current from the hourly values for the present hour.
+function atThisHour(d) {
+  const time = localNow().slice(0, 16), i = d.hourly.time.indexOf(`${time.slice(0, 13)}:00`);
+  if (i < 0) throw new Error("forecast does not cover this hour");
+  d.current = { time };
+  for (const [k, v] of Object.entries(d.hourly)) if (k !== "time") d.current[k] = v[i];
+  return d;
+}
+
 async function fetchOpenMeteo(zone) {
   const p = new URLSearchParams({
     latitude: zone.lat,
@@ -204,8 +236,7 @@ async function fetchOpenMeteo(zone) {
     hourly: "temperature_2m,apparent_temperature,snowfall,precipitation,snow_depth,freezing_level_height,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,precipitation_sum,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset",
   });
-  const d = await getJSON(`https://api.open-meteo.com/v1/forecast?${p}`);
-  return summarizeOpenMeteo(d, zone);
+  return getJSON(`https://api.open-meteo.com/v1/forecast?${p}`);
 }
 
 // Convert a length value to inches / feet using the unit Open-Meteo reports.
@@ -252,7 +283,7 @@ function summarizeOpenMeteo(d, zone) {
   const fl = h.freezing_level_height.slice(idx, idx + 48).map((v) => toFeet(v, hu.freezing_level_height));
   return {
     current: d.current,
-    past24: sumRange(h.snowfall, idx - 23, idx + 1),
+    past24: idx >= 23 ? sumRange(h.snowfall, idx - 23, idx + 1) : null, // the NWS backup has no past hours
     next24: sumRange(h.snowfall, idx + 1, idx + 25),
     next48: sumRange(h.snowfall, idx + 1, idx + 49),
     next72: sumRange(h.snowfall, idx + 1, idx + 73),
@@ -264,8 +295,8 @@ function summarizeOpenMeteo(d, zone) {
       return j >= 0 ? h.time[j] : null;
     })(),
     freezeNowFt: toFeet(h.freezing_level_height[idx], hu.freezing_level_height),
-    freezeMin48: Math.min(...fl.filter(isNum)),
-    freezeMax48: Math.max(...fl.filter(isNum)),
+    freezeMin48: fl.some(isNum) ? Math.min(...fl.filter(isNum)) : null,
+    freezeMax48: fl.some(isNum) ? Math.max(...fl.filter(isNum)) : null,
     hours48: h.time.slice(idx + 1, idx + 49).map((t, k) => ({
       t, snow: h.snowfall[idx + 1 + k], temp: h.temperature_2m[idx + 1 + k], gust: h.wind_gusts_10m[idx + 1 + k],
     })),
@@ -325,6 +356,85 @@ async function nwsGridSnow48(point) {
   }
   const unit = sa.uom || "wmoUnit:mm";
   return unit.endsWith(":m") ? mm * 39.3701 : mm / 25.4; // inches
+}
+
+// Backup forecast: the NWS grid cell for a zone (about 7 days), in the same shape as an Open-Meteo reply.
+async function nwsGridForecast(zone) {
+  const point = await nwsPoint(zone.lat, zone.lon);
+  const p = (await getJSON(point.forecastGridData, { headers: NWS_HEADERS })).properties;
+  // One entry per hour. Totals (rain and snow water) are spread evenly over their period.
+  const series = (name, conv, isTotal) => {
+    const out = new Map();
+    for (const { validTime, value } of (p[name] && p[name].values) || []) {
+      const [start, dur] = validTime.split("/"), n = Math.round(isoDurationHours(dur));
+      for (let k = 0; k < n; k++) if (value !== null) out.set(Date.parse(start) + k * 3.6e6, conv(isTotal ? value / n : value));
+    }
+    return out;
+  };
+  // Grid cells sit above or below the zone; adjust temperature by the standard 6.5°C per km.
+  const cellM = p.elevation && p.elevation.value;
+  const lift = isNum(cellM) ? (cellM - zone.elevFt / FT_PER_M) * 0.0065 : 0;
+  const toF = (c) => (c + lift) * 9 / 5 + 32, toMph = (k) => k / 1.609344, same = (v) => v;
+  const temp = series("temperature", toF), water = series("quantitativePrecipitation", (mm) => mm / 25.4, true);
+  const sky = series("skyCover", same), wx = series("weather", same);
+  const src = {
+    temperature_2m: temp, apparent_temperature: series("apparentTemperature", toF), precipitation: water,
+    wind_speed_10m: series("windSpeed", toMph), wind_direction_10m: series("windDirection", same),
+    wind_gusts_10m: series("windGust", toMph), cloud_cover: sky,
+  };
+  const code = (t) => {
+    const c = sky.get(t);
+    const w = (wx.get(t) || []).filter((x) => x.weather && (water.get(t) > 0.004 || !/chance/.test(x.coverage || "")));
+    const has = (re) => w.find((x) => re.test(x.weather));
+    const heavy = (x) => (x.intensity === "heavy" ? 2 : x.intensity === "moderate" ? 1 : 0);
+    let x;
+    if (has(/thunder/)) return 95;
+    if ((x = has(/snow|blizzard/))) return [71, 73, 75][heavy(x)];
+    if ((x = has(/rain|drizzle|sleet/))) return [61, 63, 65][heavy(x)];
+    if (has(/fog/)) return 45;
+    return !isNum(c) ? null : c < 15 ? 0 : c < 35 ? 1 : c < 70 ? 2 : 3;
+  };
+  const stamps = [...temp.keys()].sort((a, b) => a - b);
+  if (!stamps.length) throw new Error("no NWS grid temperatures");
+  const hourly = { time: stamps.map((t) => new Date(t).toLocaleString("sv-SE", { timeZone: CONFIG.tz }).replace(" ", "T").slice(0, 13) + ":00") };
+  for (const [k, m] of Object.entries(src)) hourly[k] = stamps.map((t) => m.get(t) ?? null);
+  hourly.weather_code = stamps.map(code);
+  hourly.snow_depth = stamps.map(() => null); // not in the NWS grid
+  hourly.freezing_level_height = stamps.map(() => null);
+  // Skip a last day with only a few hours in it.
+  const today = localNow().slice(0, 10), byDay = {};
+  hourly.time.forEach((t, k) => { (byDay[t.slice(0, 10)] = byDay[t.slice(0, 10)] || []).push(k); });
+  const time = Object.keys(byDay).filter((d) => d === today || (d > today && byDay[d].length >= 18));
+  const daily = { time };
+  const per = (key, field, fn) => { daily[key] = time.map((d) => { const v = byDay[d].map((k) => hourly[field][k]).filter(isNum); return v.length ? fn(v) : null; }); };
+  const max = (v) => Math.max(...v), min = (v) => Math.min(...v);
+  per("weather_code", "weather_code", max);
+  per("temperature_2m_max", "temperature_2m", max);
+  per("temperature_2m_min", "temperature_2m", min);
+  per("apparent_temperature_min", "apparent_temperature", min);
+  per("precipitation_sum", "precipitation", (v) => v.reduce((a, b) => a + b, 0));
+  per("precipitation_hours", "precipitation", (v) => v.filter((x) => x > 0.004).length);
+  per("wind_speed_10m_max", "wind_speed_10m", max);
+  per("wind_gusts_10m_max", "wind_gusts_10m", max);
+  daily.wind_direction_10m_dominant = time.map((d, i) => { // direction at the windiest hour
+    const k = byDay[d].find((j) => hourly.wind_speed_10m[j] === daily.wind_speed_10m_max[i]);
+    return k === undefined ? null : hourly.wind_direction_10m[k];
+  });
+  const sun = time.map((d) => sunTimes(d, zone.lat, zone.lon));
+  daily.sunrise = sun.map((x) => x[0]);
+  daily.sunset = sun.map((x) => x[1]);
+  return atThisHour({ hourly, hourly_units: {}, daily });
+}
+
+// Sunrise and sunset as local "YYYY-MM-DDTHH:MM", within a couple of minutes (NOAA's short formula).
+function sunTimes(day, lat, lon) {
+  const rad = Math.PI / 180, noon = Date.parse(`${day}T19:00:00Z`);
+  const g = (2 * Math.PI / 365) * ((noon - Date.parse(`${day.slice(0, 4)}-01-01T00:00:00Z`)) / 864e5 - 0.5);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g);
+  const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+  return [1, -1].map((s) => new Date(Date.parse(`${day}T00:00:00Z`) + (720 - 4 * (lon + s * ha) - eq) * 6e4)
+    .toLocaleString("sv-SE", { timeZone: CONFIG.tz }).replace(" ", "T").slice(0, 16));
 }
 
 // Latest observation, taking the newest non-null value of each field from the last few reports
@@ -569,7 +679,7 @@ function renderPowder(ctx) {
   const flag = (isNum(n48) && n48 >= 6) || (ctx.daily.data && ctx.daily.data.summary && ctx.daily.data.summary.storm_alert);
   $("powder").hidden = !flag;
   if (flag) {
-    $("powder").innerHTML = `${icon("heavysnow")}<div><strong>Powder alert.</strong> About ${isNum(n48) ? roundIn(n48, 0) : "6+"} inches forecast at the summit in the next 48 hours. <span class="muted-inv">Forecast model, Open-Meteo.</span></div>`;
+    $("powder").innerHTML = `${icon("heavysnow")}<div><strong>Powder alert.</strong> About ${isNum(n48) ? roundIn(n48, 0) : "6+"} inches forecast at the summit in the next 48 hours. <span class="muted-inv">Forecast model, ${isNum(n48) && ctx.blend ? "Open-Meteo" : omSource(s)}.</span></div>`;
   }
 }
 
@@ -1243,7 +1353,7 @@ function windHoldStrip(ctx) {
         `<span class="wr-c wr-${lvl(g)}" title="${esc(`${hl(hours[k])}: gusts ${fmtMph(g)}`)}">${isNum(g) ? Math.round(g) : ""}</span>`).join("")}`).join("")}
     </div>
     <p class="wr-key"><span class="wr-c wr-possible"></span>Gusts ${WIND_RISK_MPH}+ mph, hold possible <span class="wr-c wr-likely"></span>${WIND_HOLD_MPH}+ mph, hold likely</p>
-    <p class="meta">${F} Open-Meteo hourly gusts in mph, summit and mid-mountain. Upper lifts: ${esc(data[0].lifts.join(", "))}.</p>
+    <p class="meta">${F} ${omSource(om0)} hourly gusts in mph, summit and mid-mountain. Upper lifts: ${esc(data[0].lifts.join(", "))}.</p>
   </div>`;
 }
 
@@ -1334,6 +1444,7 @@ function renderWeek(ctx) {
       </button>`;
   }).join("");
   $("week").innerHTML = `<div class="week-zone"><div class="week-k">Summit ${fmtNum(z.elevFt)} ft, mid-mountain ${fmtNum(zb ? zb.elevFt : 9029)} ft on the bottom line</div><div class="days">${days}</div><div class="day-detail" id="detail-${id}" hidden></div></div>`;
+  $("week-src").textContent = om.source === "nws" ? "National Weather Service, first week only (Open-Meteo is unavailable)" : "Open-Meteo";
   $("week").onclick = (e) => {
     const b = e.target.closest(".day");
     if (!b) return;
@@ -1432,7 +1543,7 @@ function dayDetail(ctx, zoneId, i) {
   const mb = ctx.blend && ctx.blend.mid_mountain && ctx.blend.mid_mountain.daily[date];
   const odds = (n) => `<span>${n}"+ <b>${Math.round(bd.prob(n) * 100)}%</b></span>`;
   const oddsLine = bd ? `<div class="dd-snow"><div class="dd-snow-n">${r0(bd.avg)}"</div><div><b>${esc(z.name)} snow</b>${bd.p90 >= 0.5 ? `, range ${r0(bd.p10)} to ${r0(bd.p90)}"` : ""}<br>${mb && zoneId === "summit" ? `Mid-mountain ${r0(mb.avg)}"` : ""}<div class="dd-snow-odds">${odds(1)}${odds(3)}${odds(6)}</div></div></div>` : "";
-  return `<div class="dd-head"><h4>${esc(title)}, ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast model, Open-Meteo</span></div>${oddsLine}
+  return `<div class="dd-head"><h4>${esc(title)}, ${esc(z.name)} ${fmtNum(z.elevFt)} ft</h4><span class="meta">${F}Forecast, ${om.source === "nws" ? "National Weather Service (snow: Open-Meteo)" : "Open-Meteo"}</span></div>${oddsLine}
     <div class="dd-stats">${stats}</div>${chart}${table}${nwsHtml}`;
 }
 
@@ -1456,11 +1567,11 @@ function renderStorm(ctx) {
     const fz = isNum(summit.freezeMax48) && summit.freezeMax48 < CONFIG.zones[0].elevFt
       ? "Below town for the next 48 hours, so everything falls as snow."
       : `It ranges from ${fmtFt(summit.freezeMin48)} to ${fmtFt(summit.freezeMax48)} over the next 48 hours.`;
-    lines.push(`<p class="wx-line">${F}Freezing level is <b>${fmtFt(summit.freezeNowFt)}</b> now. ${fz}</p>`);
+    if (isNum(summit.freezeNowFt)) lines.push(`<p class="wx-line">${F}Freezing level is <b>${fmtFt(summit.freezeNowFt)}</b> now. ${fz}</p>`);
   }
   if (summit) lines.push(feelsStrip(summit));
   const g = ctx.nwsGrid48;
-  lines.push(`<p class="wx-line">${F}Town snow in the next 48 hours: <b>${town ? fmtIn(town.next48) : "–"}</b> from Open-Meteo, <b>${isNum(g) ? fmtIn(g) : "–"}</b> from the National Weather Service.</p>`);
+  lines.push(`<p class="wx-line">${F}Town snow in the next 48 hours: ${town && town.source !== "nws" ? `<b>${fmtIn(town.next48)}</b> from Open-Meteo, ` : ""}<b>${isNum(g) ? fmtIn(g) : "–"}</b> from the National Weather Service.</p>`);
   $("storm").innerHTML = lines.join("");
 }
 
@@ -2203,7 +2314,7 @@ function feelsStrip(om) {
       ${hours.map((hr) => `<span class="wr-h">${hl(hr)}</span>`).join("")}
       ${v.map((t, j) => `<span class="wr-c fl-${step(t)}${j === k ? " fl-min" : ""}">${isNum(t) ? `${Math.round(t)}°` : ""}</span>`).join("")}
     </div>
-    <p class="meta">${F} Open-Meteo, temperature with wind chill, summit</p>
+    <p class="meta">${F} ${omSource(om)}, temperature with wind chill, summit</p>
   </div>`;
 }
 
@@ -2377,16 +2488,16 @@ function openSheet(title, html) {
 // Refresh: pull down at the top of the page on a phone, the header button, coming back after 2+ minutes, or every 15 minutes.
 // ---------------------------------------------------------------------------
 let lastCheck = 0, refreshing = false;
-async function refresh() {
+async function refresh(force = false) {
   if (refreshing) return;
   refreshing = true;
   document.body.classList.add("refreshing");
   const restore = keepOpen();
-  try { await main(true); restore(); } finally { refreshing = false; document.body.classList.remove("refreshing"); }
+  try { await main(true, force); restore(); } finally { refreshing = false; document.body.classList.remove("refreshing"); }
 }
 function setupRefresh() {
   const btn = $("refresh-btn");
-  if (btn) btn.addEventListener("click", refresh);
+  if (btn) btn.addEventListener("click", () => refresh(true));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > CONFIG.resortFeed.everyMs) refresh(); });
   setInterval(() => {
     if (document.hidden || document.body.classList.contains("sheet-lock")) return;
@@ -2408,12 +2519,14 @@ function setupRefresh() {
     if (y0 === null) return;
     const go = ptr.classList.contains("ready");
     y0 = null; ptr.style.transform = ""; ptr.classList.remove("show", "ready");
-    if (go) refresh();
+    if (go) refresh(true);
   });
 }
 
 function renderUpdated(ctx) {
   const failed = CONFIG.zones.filter((z) => !ctx.om[z.id]).length;
+  const got = Object.values(ctx.om), backup = got.some((o) => o.source === "nws");
+  const oldest = Math.min(...got.map((o) => o.savedAt || Infinity));
   const d = ctx.daily.data;
   const age = d && d.generated_at ? (Date.now() - Date.parse(d.generated_at)) / 36e5 : null;
   const stale = (isNum(age) && age > 30) || !d || failed > 0;
@@ -2422,6 +2535,8 @@ function renderUpdated(ctx) {
   if (d && isNum(age) && age > 30) bits.push(`daily data is ${Math.round(age)} hours old`);
   else if (!d) bits.push("no daily data");
   if (failed) bits.push(`${failed} forecast${failed > 1 ? "s" : ""} unavailable`);
+  if (backup) bits.push("Using National Weather Service forecasts");
+  if (isNum(oldest)) bits.push(`Forecast from ${new Date(oldest).toLocaleTimeString("en-US", { timeZone: CONFIG.tz, hour: "numeric", minute: "2-digit" })}`);
   const el = $("updated");
   el.textContent = bits.join(". ");
   el.classList.toggle("stale", stale);
@@ -2568,11 +2683,11 @@ function setupJump() {
   document.querySelectorAll(".chapter").forEach((c) => io.observe(c));
 }
 
-async function main(isRefresh = false) {
+async function main(isRefresh = false, force = false) {
   const ctx = { om: {}, obs: {}, obsError: {}, daily: { data: null, status: "" }, hist: null, nwsGrid48: null };
 
   const omTasks = CONFIG.zones.map((z) =>
-    fetchOpenMeteo(z).then((v) => { ctx.om[z.id] = v; }).catch((e) => console.warn("Open-Meteo", z.id, e)));
+    fetchForecast(z, force).then((v) => { ctx.om[z.id] = v; }).catch((e) => console.warn("Forecast", z.id, e)));
   const obsTasks = CONFIG.zones.filter((z) => z.nwsStation).map((z) =>
     nwsLatestObs(z.nwsStation.id).then((v) => { ctx.obs[z.id] = v; })
       .catch((e) => { ctx.obsError[z.id] = true; console.warn("NWS obs", z.id, e); }));

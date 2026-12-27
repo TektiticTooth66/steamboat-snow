@@ -96,6 +96,7 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
 ## 5. Live sources (browser)
 
 ### 5.1 Open-Meteo forecast
+- Fallback (2026-12-27): the browser keeps each zone's last reply; under 10 minutes old it is reused unless the visitor asks for a refresh, and under 6 hours old it covers a failed request. Otherwise the zone uses the NWS grid forecast (about 7 days, no freezing level), labeled as NWS.
 - Endpoint: `https://api.open-meteo.com/v1/forecast`. Keyless, browser-friendly, non-commercial, CC BY 4.0, under 10,000 calls a day.
 - One request per zone (or one multi-location request with comma-separated `latitude`, `longitude` and `elevation` lists, **VERIFY** response shape).
 - `elevation=<meters>` sets the height used for statistical downscaling. This is what gives each zone its own numbers. (`elevation=nan` would disable it. Don't use that.)
