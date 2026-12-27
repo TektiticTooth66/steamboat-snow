@@ -41,7 +41,7 @@ const CONFIG = {
   weekZones: ["summit", "mid_mountain"],
   forecastDays: 10,
   resortFeed: { url: "https://mtnpowder.com/feed?resortId=6", everyMs: 2 * 60e3 },
-  autoRefreshMs: 15 * 60e3, // full reload of every source while the page is visible
+  autoRefreshMs: 15 * 60e3, // recheck every source while the page is visible (Open-Meteo at most hourly, see OM_REUSE_MS)
   links: {
     resortReport: "https://www.steamboat.com/the-mountain/mountain-report",
     resortCams: "https://www.steamboat.com/the-mountain/live-cams",
@@ -189,16 +189,18 @@ const levelSign = (svg) => `<svg class="sign" viewBox="0 0 18 18" aria-hidden="t
 // ---------------------------------------------------------------------------
 // Open-Meteo (modeled), one request per zone at that zone's elevation
 // ---------------------------------------------------------------------------
-// Forecasts are kept in the browser: a copy under 10 minutes old is reused (saves Open-Meteo calls), and one under
-// 6 hours old covers an outage. With neither, the zone falls back to the National Weather Service grid.
-const OM_REUSE_MS = 10 * 60e3, OM_KEEP_MS = 6 * 3.6e6;
+// Forecasts are kept in the browser to save Open-Meteo calls (the models update every few hours at most). A copy under
+// an hour old is reused unless the visitor asks for a refresh, and one under 6 hours old covers an outage.
+// With neither, the zone falls back to the National Weather Service grid.
+const OM_REUSE_MS = 60 * 60e3, OM_KEEP_MS = 6 * 3.6e6;
+const reusable = (age, force) => !force && age < OM_REUSE_MS;
 async function fetchForecast(zone, force) {
-  const key = `om1:${zone.id}`;
+  const key = `om2:${zone.id}`;
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch { /* ignore */ }
   const age = saved ? Date.now() - saved.t : Infinity;
   const fromSaved = () => summarizeOpenMeteo(atThisHour(saved.d), zone);
-  if (!force && age < OM_REUSE_MS) { try { return fromSaved(); } catch { /* fetch instead */ } }
+  if (reusable(age, force)) { try { return fromSaved(); } catch { /* fetch instead */ } }
   try {
     const d = await fetchOpenMeteo(zone);
     try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch { /* ignore */ }
@@ -221,6 +223,8 @@ function atThisHour(d) {
   return d;
 }
 
+// Ten hourly variables and nothing else: Open-Meteo counts a request with more than ten as several calls.
+// Current conditions and daily figures are worked out from the hours.
 async function fetchOpenMeteo(zone) {
   const p = new URLSearchParams({
     latitude: zone.lat,
@@ -232,11 +236,10 @@ async function fetchOpenMeteo(zone) {
     precipitation_unit: "inch",
     past_days: "3",
     forecast_days: String(CONFIG.forecastDays),
-    current: "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall,cloud_cover",
-    hourly: "temperature_2m,apparent_temperature,snowfall,precipitation,snow_depth,freezing_level_height,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,snowfall_sum,precipitation_sum,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset",
+    hourly: "temperature_2m,apparent_temperature,precipitation,snow_depth,freezing_level_height,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover",
   });
-  return getJSON(`https://api.open-meteo.com/v1/forecast?${p}`);
+  const { hourly, hourly_units } = await getJSON(`https://api.open-meteo.com/v1/forecast?${p}`);
+  return atThisHour({ hourly, hourly_units, daily: dailyFromHourly(hourly, zone) });
 }
 
 // Convert a length value to inches / feet using the unit Open-Meteo reports.
@@ -280,6 +283,7 @@ function summarizeOpenMeteo(d, zone) {
   const hourKey = d.current.time.slice(0, 13) + ":00";
   let idx = h.time.indexOf(hourKey);
   if (idx < 0) idx = h.time.length - 1;
+  d.current.snowfall = h.snowfall[idx];
   const fl = h.freezing_level_height.slice(idx, idx + 48).map((v) => toFeet(v, hu.freezing_level_height));
   return {
     current: d.current,
@@ -401,6 +405,11 @@ async function nwsGridForecast(zone) {
   hourly.weather_code = stamps.map(code);
   hourly.snow_depth = stamps.map(() => null); // not in the NWS grid
   hourly.freezing_level_height = stamps.map(() => null);
+  return atThisHour({ hourly, hourly_units: {}, daily: dailyFromHourly(hourly, zone) });
+}
+
+// Daily figures, from today on.
+function dailyFromHourly(hourly, zone) {
   // Skip a last day with only a few hours in it.
   const today = localNow().slice(0, 10), byDay = {};
   hourly.time.forEach((t, k) => { (byDay[t.slice(0, 10)] = byDay[t.slice(0, 10)] || []).push(k); });
@@ -423,7 +432,7 @@ async function nwsGridForecast(zone) {
   const sun = time.map((d) => sunTimes(d, zone.lat, zone.lon));
   daily.sunrise = sun.map((x) => x[0]);
   daily.sunset = sun.map((x) => x[1]);
-  return atThisHour({ hourly, hourly_units: {}, daily });
+  return daily;
 }
 
 // Sunrise and sunset as local "YYYY-MM-DDTHH:MM", within a couple of minutes (NOAA's short formula).
@@ -1754,23 +1763,41 @@ function renderHourly(ctx) {
 // ---------------------------------------------------------------------------
 const ENS_MODELS = { ecmwf_ifs025: "European (ECMWF)", gfs025: "American (GFS)", icon_seamless: "German (ICON)", gem_global: "Canadian (GEM)" };
 const ENS_KEYS = { ecmwf_ifs025_ensemble: "ecmwf_ifs025", ncep_gefs025: "gfs025", icon_seamless_eps: "icon_seamless", gem_global_ensemble: "gem_global" };
-async function fetchEnsemble(zone) {
-  // Both zones read the mid-mountain grid cell: the summit sits on a cell edge, and the Canadian model there
-  // falls in the dry cell east of the divide. Elevation still sets the temperature.
+// One request serves both zones. They read the mid-mountain grid cell: the summit sits on a cell edge, and the Canadian
+// model there falls in the dry cell east of the divide. Only temperature depends on elevation (see ensembleRuns).
+async function fetchEnsemble(force) {
+  const key = "ens1";
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch { /* ignore */ }
+  const age = saved ? Date.now() - saved.t : Infinity;
+  if (reusable(age, force)) return saved.hourly;
   const at = CONFIG.zones.find((z) => z.id === "mid_mountain");
   const p = new URLSearchParams({
-    latitude: at.lat, longitude: at.lon, elevation: (zone.elevFt / FT_PER_M).toFixed(0),
+    latitude: at.lat, longitude: at.lon, elevation: (at.elevFt / FT_PER_M).toFixed(0),
     hourly: "precipitation,temperature_2m", models: Object.keys(ENS_MODELS).join(","), forecast_days: String(CONFIG.forecastDays),
     cell_selection: "nearest",
     precipitation_unit: "inch", temperature_unit: "fahrenheit", timezone: CONFIG.tz,
   });
-  const d = await getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${p}`, { timeoutMs: 25000 });
+  try {
+    const { hourly } = await getJSON(`https://ensemble-api.open-meteo.com/v1/ensemble?${p}`, { timeoutMs: 25000 });
+    try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), hourly })); } catch { /* ignore */ }
+    return hourly;
+  } catch (e) {
+    if (age < OM_KEEP_MS) return saved.hourly;
+    throw e;
+  }
+}
+function ensembleRuns(hourly, zone) {
+  // Open-Meteo adjusts temperature by 6.5°C per km (0.0117°F per meter), so other elevations need no second request.
+  const at = CONFIG.zones.find((z) => z.id === "mid_mountain");
+  const shift = ((at.elevFt - zone.elevFt) / FT_PER_M) * 0.0117;
   const runs = [];
-  for (const [k, arr] of Object.entries(d.hourly)) {
+  for (const [k, arr] of Object.entries(hourly)) {
     // Keys look like precipitation_member07_ncep_gefs025; the suffix names differ from the request names.
     if (!k.startsWith("precipitation")) continue;
     const model = ENS_KEYS[k.replace(/^precipitation(_member\d+)?_/, "")];
-    const temps = d.hourly[k.replace("precipitation", "temperature_2m")];
+    const raw = hourly[k.replace("precipitation", "temperature_2m")];
+    const temps = raw && raw.map((v) => (isNum(v) ? v + shift : null));
     if (model && temps) runs.push({ model, has: arr.map((w, i) => isNum(w) && isNum(temps[i])), v: arr.map((w, i) => snowFromWater(w, temps[i], zone)), water: arr.map((w) => (isNum(w) ? w * (zone.snowFactor || 1) : 0)) });
   }
   if (!runs.length) throw new Error("no ensemble runs");
@@ -1778,7 +1805,7 @@ async function fetchEnsemble(zone) {
   runs.forEach((r) => { per[r.model] = (per[r.model] || 0) + 1; });
   const nModels = Object.keys(per).length;
   runs.forEach((r) => { r.w = 1 / nModels / per[r.model]; });
-  return { time: d.hourly.time, runs, models: per };
+  return { time: hourly.time, runs, models: per };
 }
 function wq(vals, q) { // weighted quantile of [{x, w}]
   const s = vals.slice().sort((a, b) => a.x - b.x);
@@ -2692,8 +2719,9 @@ async function main(isRefresh = false, force = false) {
     nwsLatestObs(z.nwsStation.id).then((v) => { ctx.obs[z.id] = v; })
       .catch((e) => { ctx.obsError[z.id] = true; console.warn("NWS obs", z.id, e); }));
   ctx.blend = {};
-  const ensTasks = CONFIG.weekZones.map((id) => fetchEnsemble(CONFIG.zones.find((z) => z.id === id))
-    .then((e) => { ctx.ens = ctx.ens || {}; ctx.ens[id] = e; }).catch((e) => console.warn("Ensemble", id, e)));
+  const ensTask = fetchEnsemble(force)
+    .then((h) => { ctx.ens = Object.fromEntries(CONFIG.weekZones.map((id) => [id, ensembleRuns(h, CONFIG.zones.find((z) => z.id === id))])); })
+    .catch((e) => console.warn("Ensemble", e));
   const dailyTask = loadDaily().then((v) => { ctx.daily = v; });
   liveTry = Date.now();
   const sample = new URLSearchParams(location.search).has("sample");
@@ -2721,7 +2749,7 @@ async function main(isRefresh = false, force = false) {
   renderLifts(ctx);
   renderSeason(ctx);
   renderLayers(ctx);
-  await Promise.all([...omTasks, ...obsTasks, ...ensTasks]);
+  await Promise.all([...omTasks, ...obsTasks, ensTask]);
   for (const id of Object.keys(ctx.ens || {})) {
     const now = ctx.om[id] ? ctx.om[id].current.time : new Date().toLocaleString("sv-SE", { timeZone: CONFIG.tz }).replace(" ", "T");
     try { ctx.blend[id] = blend(ctx.ens[id], now); if (ctx.om[id]) applyBlend(ctx.om[id], ctx.blend[id]); } catch (e) { console.warn("Blend", id, e); }
