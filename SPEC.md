@@ -96,6 +96,7 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
 ## 5. Live sources (browser)
 
 ### 5.1 Open-Meteo forecast
+- Fallback (2026-12-27): the browser keeps each zone's last reply; under an hour old it is reused unless the visitor asks for a refresh, and under 6 hours old it covers a failed request. Otherwise the zone uses the NWS grid forecast (about 7 days, no freezing level), labeled as NWS.
 - Endpoint: `https://api.open-meteo.com/v1/forecast`. Keyless, browser-friendly, non-commercial, CC BY 4.0, under 10,000 calls a day.
 - One request per zone (or one multi-location request with comma-separated `latitude`, `longitude` and `elevation` lists, **VERIFY** response shape).
 - `elevation=<meters>` sets the height used for statistical downscaling. This is what gives each zone its own numbers. (`elevation=nan` would disable it. Don't use that.)
@@ -108,16 +109,15 @@ Share preview: `og.png` (1200×630), `icon.svg`, `apple-touch-icon.png`.
   precipitation_unit=inch
   past_days=3
   forecast_days=10
-  current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall,cloud_cover
-  hourly=temperature_2m,snowfall,snow_depth,freezing_level_height,wind_gusts_10m,weather_code
-  daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum,wind_gusts_10m_max
+  hourly=temperature_2m,apparent_temperature,precipitation,snow_depth,freezing_level_height,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover
   ```
+- Keep to ten hourly variables (more count as extra calls). Current and daily values are worked out from the hours (`atThisHour`, `dailyFromHourly`).
 - Units to watch: `snowfall` and `snowfall_sum` follow `precipitation_unit` (inches here). Tested 2026-12-18: with `precipitation_unit=inch`, `snow_depth` and `freezing_level_height` also come back in **feet** (meters otherwise). Read `hourly_units` and convert either way.
 - Last-24 h modeled snowfall = sum of hourly `snowfall` over the past 24 hourly steps up to now. Next-24/72 h = sum forward.
 - `models` defaults to best match. Optional later: compare against an NBM or HRRR run via `models=` (**VERIFY** the exact model ids on the docs page).
 
 ### 5.3 Ensemble blend ("our blend", added 2026-12-18)
-- Endpoint: `https://ensemble-api.open-meteo.com/v1/ensemble` (keyless, CORS `*`, same terms as 5.1). One request per zone (summit, mid-mountain): `hourly=precipitation,temperature_2m`, `cell_selection=nearest`, both at the mid-mountain lat/lon (the summit point sits on a cell edge and the Canadian model there reads the dry cell east of the divide), `models=ecmwf_ifs025,gfs025,icon_seamless,gem_global`, `forecast_days=10`, each zone's own elevation, same units/timezone as 5.1. Snow (changed 2026-12-24) = water × ratio, 8:1 at 32°F rising to 18:1 at 7°F and colder, zero at 34°F and up; summit × 1.25 (`snowFactor`). Open-Meteo's own `snowfall` is a flat 7:1 and is not used. The headline is the average of all runs, and `applyBlend` puts it into every hourly/daily/next-N-hours snow amount for that zone. `scripts/update_data.py` uses the same formula (`snow_from_water`); change both together. The 1.25 rests on about two weeks of stake readings: re-check it against `history.json`.
+- Endpoint: `https://ensemble-api.open-meteo.com/v1/ensemble` (keyless, CORS `*`, same terms as 5.1). One request at mid-mountain, saved like 5.1 (since 2026-12-27; the summit's temperatures are shifted by the 6.5°C per km that Open-Meteo itself uses): `hourly=precipitation,temperature_2m`, `cell_selection=nearest`, both at the mid-mountain lat/lon (the summit point sits on a cell edge and the Canadian model there reads the dry cell east of the divide), `models=ecmwf_ifs025,gfs025,icon_seamless,gem_global`, `forecast_days=10`, mid-mountain elevation, same units/timezone as 5.1. Snow (changed 2026-12-24) = water × ratio, 8:1 at 32°F rising to 18:1 at 7°F and colder, zero at 34°F and up; summit × 1.25 (`snowFactor`). Open-Meteo's own `snowfall` is a flat 7:1 and is not used. The headline is the average of all runs, and `applyBlend` puts it into every hourly/daily/next-N-hours snow amount for that zone. `scripts/update_data.py` uses the same formula (`snow_from_water`); change both together. The 1.25 rests on about two weeks of stake readings: re-check it against `history.json`.
 - That is 143 runs: ECMWF 51, GFS 31, ICON 40, GEM 21. Response keys use different suffixes from the request names: `precipitation_member01_ecmwf_ifs025_ensemble`, `..._ncep_gefs025`, `..._icon_seamless_eps`, `..._gem_global_ensemble` (the control run has no `_memberNN`). Map them in `ENS_KEYS`. Models end at different ranges (ICON after about 7.5 days), so each day uses only the runs that cover all of its hours, reweighted.
 - Weighting: each model counts equally (each run weighs 1 / models / runs in that model), so ECMWF's 51 runs don't drown out GEM's 21.
 - Outputs: next 72 h total p10/average/p90 and P(≥1, 3, 6, 12"); each model's average; cumulative next-48 h p10/average/p90 by hour; per local day p10/average/p90 and P(≥1").

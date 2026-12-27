@@ -552,7 +552,7 @@ html[data-theme="dark"] .skier { --sk-pants: #6f8fbd; --sk-pants2: #56749f; --sk
   .hero-scene-box { height: 128px; }
   .hs-peak text { display: none; }
 }
-.updated.stale { display: inline-block; background: #f6b938; color: #2a1c00; text-shadow: none; padding: 2px 8px; border-radius: 6px; }
+.updated.stale, .hero[data-sky] .updated.stale { display: inline-block; background: #f6b938; color: #2a1c00; text-shadow: none; padding: 2px 8px; border-radius: 6px; }
 
 /* Trail-sign tiles */
 .now-tile {
@@ -888,6 +888,7 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
    =========================================================================== */
 .hero { padding-bottom: 0; }
 .hero-inner { display: grid; gap: 4px 36px; }
+.hero-text { padding-right: 16px; }
 .hero-mtn { margin: 10px -16px 0; position: relative; }
 .hero-mtn .mtn-box { aspect-ratio: 2 / 1; }
 .hero-mtn .mtn-svg { border-radius: 0; }
@@ -897,7 +898,7 @@ html[data-theme="dark"] .zoom-svg .z-snow { fill: #e6eef7; }
 @media (min-width: 600px) { .hero-mtn .mtn-box { aspect-ratio: 640 / 300; } }
 @media (min-width: 860px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); align-items: end; }
-  .hero-text { align-self: start; padding-bottom: 40px; }
+  .hero-text { align-self: start; padding: 0 0 40px; }
   .hero-mtn { margin: 44px 0 0; }
 }
 .mtn-under { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding-top: 6px; }
