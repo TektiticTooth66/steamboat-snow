@@ -42,33 +42,33 @@
     "report_text": "Our Mid mountain base is 20 inches, the temperature is 31 degrees, the winds are 9 miles per hour from the SSW, with Clear skies. The Summit base is 35 inches, the temperature is 22 degrees, the winds 5 miles per hour from the SE, with Clear skies. The base temperature is 11 degrees. We will be skiing and riding on 20 lifts, 110 runs, and 1,521 acres on Packed Powder. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9. Ride the Steamboat Gondola up the mountain for smoked meats, hearty sides, live bands and line-dancing lessons that the kids will love! Seats go fast, so book ahead on OpenTable and get ready to two-step under the stars.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-29T13:23:20-07:00",
-        "temp_f": 26,
-        "wind_chill_f": 23,
-        "wind_mph": 3,
+        "observed_at": "2026-12-29T14:44:20-07:00",
+        "temp_f": 31,
+        "wind_chill_f": 25,
+        "wind_mph": 6,
         "gust_mph": null,
-        "wind_dir": "S",
+        "wind_dir": "SE",
         "skies": "Sunny",
         "high_f": 28,
         "low_f": 20
       },
       "mid_mountain": {
-        "observed_at": "2026-12-29T13:23:20-07:00",
-        "temp_f": 32,
-        "wind_chill_f": 31,
-        "wind_mph": 2,
+        "observed_at": "2026-12-29T14:44:20-07:00",
+        "temp_f": 30,
+        "wind_chill_f": 30,
+        "wind_mph": 0,
         "gust_mph": null,
-        "wind_dir": "SSW",
+        "wind_dir": "WNW",
         "skies": "Sunny",
         "high_f": 28,
         "low_f": 20
       },
       "summit": {
-        "observed_at": "2026-12-29T13:23:20-07:00",
-        "temp_f": 26,
-        "wind_chill_f": 19,
-        "wind_mph": 6,
-        "gust_mph": 9,
+        "observed_at": "2026-12-29T14:44:20-07:00",
+        "temp_f": 25,
+        "wind_chill_f": 17,
+        "wind_mph": 7,
+        "gust_mph": 10,
         "wind_dir": "SSW",
         "skies": "Sunny",
         "high_f": 28,
@@ -391,7 +391,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-29T13:28-07:00"
+    "lifts_checked_at": "2026-12-29T14:45-07:00"
   },
   "snotel": [
     {
