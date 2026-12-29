@@ -28,7 +28,7 @@
     },
     "lifts_open": 19,
     "lifts_total": 23,
-    "trails_open": 109,
+    "trails_open": 110,
     "trails_total": 184,
     "comment": null,
     "operating_status": "Open",
@@ -42,9 +42,9 @@
     "report_text": "We've had a dusting of new snow at the Summit and at Mid Mountain. Our Mid mountain base is 21 inches, the temperature is 17 degrees, the winds are Calm with Clear skies. The Summit base is 36 inches, the temperature is 11 degrees, the winds 2 miles per hour from the WSW, with Clear skies. The base temperature is 7 degrees. We will be skiing and riding on 20 lifts, 108 runs, and 1,508 acres on Packed Powder snow. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9. Ride the Steamboat Gondola up the mountain for smoked meats, hearty sides, live bands and line-dancing lessons that the kids will love!",
     "weather": {
       "base": {
-        "observed_at": "2026-12-28T15:53:10-07:00",
-        "temp_f": 28,
-        "wind_chill_f": 28,
+        "observed_at": "2026-12-28T17:02:10-07:00",
+        "temp_f": 27,
+        "wind_chill_f": 27,
         "wind_mph": 0,
         "gust_mph": null,
         "wind_dir": "N",
@@ -53,23 +53,23 @@
         "low_f": 20
       },
       "mid_mountain": {
-        "observed_at": "2026-12-28T15:53:10-07:00",
-        "temp_f": 26,
-        "wind_chill_f": 26,
-        "wind_mph": 1,
+        "observed_at": "2026-12-28T17:02:10-07:00",
+        "temp_f": 25,
+        "wind_chill_f": 25,
+        "wind_mph": 0,
         "gust_mph": null,
-        "wind_dir": "ESE",
-        "skies": "Sunny",
+        "wind_dir": "ENE",
+        "skies": "Clear",
         "high_f": 24,
         "low_f": 20
       },
       "summit": {
-        "observed_at": "2026-12-28T15:53:10-07:00",
-        "temp_f": 21,
-        "wind_chill_f": 7,
-        "wind_mph": 15,
-        "gust_mph": 21,
-        "wind_dir": "WSW",
+        "observed_at": "2026-12-28T17:02:10-07:00",
+        "temp_f": 19,
+        "wind_chill_f": 6,
+        "wind_mph": 13,
+        "gust_mph": 15,
+        "wind_dir": "S",
         "skies": "Sunny",
         "high_f": 24,
         "low_f": 20
@@ -78,10 +78,10 @@
     "lifts": [
       {
         "name": "Steamboat Gondola",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-28T17:06-07:00"
       },
       {
         "name": "Wild Blue Gondola Lower",
@@ -120,10 +120,10 @@
       },
       {
         "name": "Christie Peak Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed 6 Chair",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-28T17:06-07:00"
       },
       {
         "name": "Elkhead Express",
@@ -197,10 +197,10 @@
       },
       {
         "name": "Thunderhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:35 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-28T17:06-07:00"
       },
       {
         "name": "Bonanza",
@@ -211,10 +211,10 @@
       },
       {
         "name": "Buckaroo Carpet",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2026-12-28T17:06-07:00"
       },
       {
         "name": "Easy Rider",
@@ -247,7 +247,7 @@
     ],
     "trails_by_level": {
       "black": {
-        "open": 37,
+        "open": 38,
         "total": 73
       },
       "green": {
@@ -381,7 +381,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-28T15:58-07:00"
+    "lifts_checked_at": "2026-12-28T17:06-07:00"
   },
   "snotel": [
     {
