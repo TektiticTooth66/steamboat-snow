@@ -42,34 +42,34 @@
     "report_text": "Our Mid mountain base is 20 inches, the temperature is 25 degrees, the winds are 5 miles per hour from the south, with partly cloudy skies. The Summit base is 34 inches, the temperature is 20 degrees, the winds 12 miles per hour from the southwest. The base temperature is 6 degrees. We will be skiing and riding on 20 lifts, 113 runs, and 1691 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with access to 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-30T12:47:20-07:00",
-        "temp_f": 31,
-        "wind_chill_f": 30,
-        "wind_mph": 2,
+        "observed_at": "2026-12-30T14:02:15-07:00",
+        "temp_f": 36,
+        "wind_chill_f": 36,
+        "wind_mph": 1,
         "gust_mph": null,
-        "wind_dir": "S",
+        "wind_dir": "NNW",
         "skies": "Cloudy",
         "high_f": 27,
         "low_f": 24
       },
       "mid_mountain": {
-        "observed_at": "2026-12-30T12:47:20-07:00",
-        "temp_f": 31,
-        "wind_chill_f": 28,
-        "wind_mph": 3,
+        "observed_at": "2026-12-30T14:02:15-07:00",
+        "temp_f": 29,
+        "wind_chill_f": 22,
+        "wind_mph": 7,
         "gust_mph": null,
-        "wind_dir": "WSW",
+        "wind_dir": "NNW",
         "skies": "Cloudy",
         "high_f": 27,
         "low_f": 24
       },
       "summit": {
-        "observed_at": "2026-12-30T12:47:20-07:00",
-        "temp_f": 24,
+        "observed_at": "2026-12-30T14:02:15-07:00",
+        "temp_f": 23,
         "wind_chill_f": 11,
-        "wind_mph": 15,
+        "wind_mph": 14,
         "gust_mph": 19,
-        "wind_dir": "SW",
+        "wind_dir": "WSW",
         "skies": "Partly Cloudy",
         "high_f": 27,
         "low_f": 24
@@ -395,7 +395,7 @@
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-30T12:53-07:00"
+    "lifts_checked_at": "2026-12-30T14:06-07:00"
   },
   "snotel": [
     {
