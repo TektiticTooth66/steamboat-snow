@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T13:28:06-07:00",
+  "generated_at": "2026-12-30T12:53:38-07:00",
   "summary": {
-    "text": "No new snow in the last 24 hours. 19 lifts and 112 runs open on packed powder. The summit forecast shows about 2 in over the next 3 days.",
+    "text": "No new snow in the last 24 hours. 19 lifts and 113 runs open on packed powder. The summit forecast shows about 1 in over the next 3 days.",
     "storm_alert": false
   },
   "resort": {
     "source_url": "https://www.steamboat.com/the-mountain/mountain-report",
-    "reported_at": "2026-12-29T05:04:06-07:00",
+    "reported_at": "2026-12-30T05:39:05-07:00",
     "mid_mountain": {
       "elevation_ft": 9029,
       "new_24h_in": 0,
       "new_48h_in": 0,
-      "new_72h_in": 1,
-      "new_7d_in": 8,
+      "new_72h_in": 0,
+      "new_7d_in": 6,
       "base_depth_in": 20,
       "season_total_in": 66
     },
@@ -21,81 +21,81 @@
       "elevation_ft": 10315,
       "new_24h_in": 0,
       "new_48h_in": 0,
-      "new_72h_in": 1,
-      "new_7d_in": 9,
-      "base_depth_in": 35,
+      "new_72h_in": 0,
+      "new_7d_in": 6,
+      "base_depth_in": 34,
       "season_total_in": 66
     },
     "lifts_open": 19,
     "lifts_total": 23,
-    "trails_open": 112,
+    "trails_open": 113,
     "trails_total": 184,
     "comment": null,
     "operating_status": "Open",
     "conditions": "Packed Powder",
     "storm_total_in": 0,
-    "open_terrain_acres": 1521,
+    "open_terrain_acres": 1691,
     "total_terrain_acres": 3741,
-    "groomed_trails": 53,
+    "groomed_trails": 56,
     "night_trails_open": 4,
     "notice": null,
-    "report_text": "Our Mid mountain base is 20 inches, the temperature is 31 degrees, the winds are 9 miles per hour from the SSW, with Clear skies. The Summit base is 35 inches, the temperature is 22 degrees, the winds 5 miles per hour from the SE, with Clear skies. The base temperature is 11 degrees. We will be skiing and riding on 20 lifts, 110 runs, and 1,521 acres on Packed Powder. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9. Ride the Steamboat Gondola up the mountain for smoked meats, hearty sides, live bands and line-dancing lessons that the kids will love! Seats go fast, so book ahead on OpenTable and get ready to two-step under the stars.",
+    "report_text": "Our Mid mountain base is 20 inches, the temperature is 25 degrees, the winds are 5 miles per hour from the south, with partly cloudy skies. The Summit base is 34 inches, the temperature is 20 degrees, the winds 12 miles per hour from the southwest. The base temperature is 6 degrees. We will be skiing and riding on 20 lifts, 113 runs, and 1691 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with access to 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2026-12-29T19:14:16-07:00",
-        "temp_f": 23,
-        "wind_chill_f": 23,
-        "wind_mph": 0,
+        "observed_at": "2026-12-30T12:47:20-07:00",
+        "temp_f": 31,
+        "wind_chill_f": 30,
+        "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "N",
-        "skies": "Clear",
-        "high_f": 28,
-        "low_f": 20
+        "wind_dir": "S",
+        "skies": "Cloudy",
+        "high_f": 27,
+        "low_f": 24
       },
       "mid_mountain": {
-        "observed_at": "2026-12-29T19:14:16-07:00",
-        "temp_f": 29,
-        "wind_chill_f": 29,
-        "wind_mph": 1,
+        "observed_at": "2026-12-30T12:47:20-07:00",
+        "temp_f": 31,
+        "wind_chill_f": 28,
+        "wind_mph": 3,
         "gust_mph": null,
-        "wind_dir": "NNW",
-        "skies": "Clear",
-        "high_f": 28,
-        "low_f": 20
+        "wind_dir": "WSW",
+        "skies": "Cloudy",
+        "high_f": 27,
+        "low_f": 24
       },
       "summit": {
-        "observed_at": "2026-12-29T19:14:16-07:00",
-        "temp_f": 20,
-        "wind_chill_f": 6,
-        "wind_mph": 16,
+        "observed_at": "2026-12-30T12:47:20-07:00",
+        "temp_f": 24,
+        "wind_chill_f": 11,
+        "wind_mph": 15,
         "gust_mph": 19,
         "wind_dir": "SW",
-        "skies": "Clear",
-        "high_f": 28,
-        "low_f": 20
+        "skies": "Partly Cloudy",
+        "high_f": 27,
+        "low_f": 24
       }
     },
     "lifts": [
       {
         "name": "Steamboat Gondola",
-        "status": "scheduled",
+        "status": "open",
         "type": "Gondola",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Wild Blue Gondola Lower",
-        "status": "scheduled",
+        "status": "open",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Wild Blue Gondola Upper",
-        "status": "scheduled",
+        "status": "open",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Bar-UE",
@@ -113,24 +113,24 @@
       },
       {
         "name": "Burgess Creek",
-        "status": "scheduled",
+        "status": "open",
         "type": "Triple Chair",
         "hours": "8:45 AM\u20133:30 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Christie Peak Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed 6 Chair",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Elkhead Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Four Points",
@@ -141,10 +141,10 @@
       },
       {
         "name": "Greenhorn Ranch Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "8:45 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Mahogany Ridge Express",
@@ -155,10 +155,10 @@
       },
       {
         "name": "Morningside",
-        "status": "scheduled",
+        "status": "open",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Pony Express",
@@ -169,80 +169,80 @@
       },
       {
         "name": "South Peak",
-        "status": "scheduled",
+        "status": "open",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Storm Peak Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "8:45 AM\u20133:15 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Sundown Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Sunshine Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Thunderhead Express",
-        "status": "scheduled",
+        "status": "open",
         "type": "High-Speed Quad",
         "hours": "8:35 AM\u20134:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Bonanza",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Buckaroo Carpet",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20134:00 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Easy Rider",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Two Whoops 1",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Two Whoops 2",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       },
       {
         "name": "Wrangler",
-        "status": "scheduled",
+        "status": "open",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": "2026-12-29T19:16-07:00"
+        "status_since": null
       }
     ],
     "trails_by_level": {
@@ -255,7 +255,7 @@
         "total": 24
       },
       "blue": {
-        "open": 45,
+        "open": 46,
         "total": 61
       },
       "blue_black": {
@@ -275,6 +275,7 @@
       "Arc",
       "BC Ski Way",
       "Barrows' Bend",
+      "Blizzard",
       "Boulevard",
       "Broadway",
       "Buddy's Run Upper",
@@ -284,6 +285,7 @@
       "Dusk",
       "Ego",
       "Flatout",
+      "Flintlock",
       "Giggle Gulch",
       "Headwall",
       "Heavenly Daze",
@@ -297,6 +299,7 @@
       "Park Lane",
       "Rainbow Lower",
       "Rainbow Upper",
+      "Rendezvous Way",
       "Right-O-Way",
       "Rough Rider",
       "Rowel",
@@ -314,12 +317,12 @@
       "Stampede",
       "Storm Peak South",
       "Sundial",
-      "Sunset",
       "Tomahawk",
       "Tomahawk Face",
       "Tornado Lane",
       "Tower",
       "Traverse",
+      "Velvet",
       "Vogue",
       "Why Not Lower",
       "Why Not Upper",
@@ -336,6 +339,7 @@
         "Flatout",
         "Giggle Gulch",
         "Park Lane",
+        "Rendezvous Way",
         "Right-O-Way",
         "Rough Rider",
         "Short Cut",
@@ -352,11 +356,13 @@
         "Yoo Hoo"
       ],
       "blue": [
+        "Blizzard",
         "Buddy's Run Upper",
         "Calf Roper",
         "Cowboy Coffee",
         "Dusk",
         "Ego",
+        "Flintlock",
         "Headwall",
         "Heavenly Daze",
         "High Noon",
@@ -377,6 +383,7 @@
         "Tornado Lane",
         "Tower",
         "Traverse",
+        "Velvet",
         "Vogue"
       ],
       "black": [
@@ -384,14 +391,11 @@
         "See Me",
         "Storm Peak South"
       ],
-      "blue_black": [
-        "Sunset"
-      ],
       "park": [
         "Lil' Rodeo Park"
       ]
     },
-    "lifts_checked_at": "2026-12-29T19:16-07:00"
+    "lifts_checked_at": "2026-12-30T12:53-07:00"
   },
   "snotel": [
     {
@@ -399,36 +403,36 @@
       "name": "Tower",
       "zone": "buffalo_pass",
       "elevation_ft": 10610,
-      "observed_date": "2026-12-29",
-      "snow_depth_in": 39,
-      "snow_depth_change_24h_in": -3,
-      "swe_in": 10.2,
-      "swe_change_24h_in": 0.1,
-      "air_temp_f": 19.8
+      "observed_date": "2026-12-30",
+      "snow_depth_in": 38,
+      "snow_depth_change_24h_in": -1,
+      "swe_in": 10.1,
+      "swe_change_24h_in": -0.1,
+      "air_temp_f": 17.4
     },
     {
       "id": "709:CO:SNTL",
       "name": "Rabbit Ears",
       "zone": "rabbit_ears",
       "elevation_ft": 9390,
-      "observed_date": "2026-12-29",
-      "snow_depth_in": 21,
+      "observed_date": "2026-12-30",
+      "snow_depth_in": 20,
       "snow_depth_change_24h_in": -1,
       "swe_in": 5.1,
       "swe_change_24h_in": 0.0,
-      "air_temp_f": 18
+      "air_temp_f": 17.1
     },
     {
       "id": "457:CO:SNTL",
       "name": "Dry Lake",
       "zone": "cross_check",
       "elevation_ft": 8240,
-      "observed_date": "2026-12-29",
+      "observed_date": "2026-12-30",
       "snow_depth_in": 21,
-      "snow_depth_change_24h_in": -1,
+      "snow_depth_change_24h_in": 0,
       "swe_in": 4.9,
-      "swe_change_24h_in": 0.1,
-      "air_temp_f": 19.6
+      "swe_change_24h_in": 0.0,
+      "air_temp_f": 15.8
     }
   ],
   "webcam_stakes": [],
