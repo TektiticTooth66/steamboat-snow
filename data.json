@@ -42,34 +42,34 @@
     "report_text": "Our Mid mountain base is 19.5 inches, the temperature is 30 degrees, the winds are 3 miles per hour from the southwest, with cloudy skies. The Summit base is 32.5 inches, the temperature is 23 degrees, the winds 12 miles per hour from the southwest. The base temperature is 24 degrees. We will be skiing and riding on 20 lifts, 117 runs, and 1732 acres on packed powder snow. Light up your New Year's Eve at Steamboat, with glowing snowcats rolling down the mountain, skiers carving by torchlight, and fireworks blasting us into 2027! It's all free and it all kicks off Thursday at five thirty at the base of the mountain, and you do not want to miss it!",
     "weather": {
       "base": {
-        "observed_at": "2026-12-31T12:48:33-07:00",
-        "temp_f": 41,
-        "wind_chill_f": 39,
-        "wind_mph": 3,
+        "observed_at": "2026-12-31T14:08:06-07:00",
+        "temp_f": 43,
+        "wind_chill_f": 43,
+        "wind_mph": 1,
         "gust_mph": null,
-        "wind_dir": "NNE",
-        "skies": "Sunny",
+        "wind_dir": "SE",
+        "skies": "Partly Cloudy",
         "high_f": 31,
         "low_f": 26
       },
       "mid_mountain": {
-        "observed_at": "2026-12-31T12:48:33-07:00",
-        "temp_f": 36,
+        "observed_at": "2026-12-31T14:08:06-07:00",
+        "temp_f": 35,
         "wind_chill_f": 33,
-        "wind_mph": 4,
+        "wind_mph": 3,
         "gust_mph": null,
-        "wind_dir": "WSW",
-        "skies": "Sunny",
+        "wind_dir": "S",
+        "skies": "Partly Cloudy",
         "high_f": 31,
         "low_f": 26
       },
       "summit": {
-        "observed_at": "2026-12-31T12:48:33-07:00",
-        "temp_f": 30,
-        "wind_chill_f": 21,
+        "observed_at": "2026-12-31T14:08:06-07:00",
+        "temp_f": 28,
+        "wind_chill_f": 18,
         "wind_mph": 11,
-        "gust_mph": 16,
-        "wind_dir": "SSW",
+        "gust_mph": 15,
+        "wind_dir": "SW",
         "skies": "Sunny",
         "high_f": 31,
         "low_f": 26
@@ -251,7 +251,7 @@
         "total": 73
       },
       "green": {
-        "open": 23,
+        "open": 22,
         "total": 24
       },
       "blue": {
@@ -325,7 +325,6 @@
       "Traverse",
       "Velvet",
       "Vogue",
-      "Why Not Lower",
       "Why Not Upper",
       "Wild Blue Way",
       "Yoo Hoo"
@@ -351,7 +350,6 @@
         "Stampede",
         "Sundial",
         "Tomahawk",
-        "Why Not Lower",
         "Why Not Upper",
         "Wild Blue Way",
         "Yoo Hoo"
@@ -397,7 +395,7 @@
         "Rabbit Ears Terrain Park"
       ]
     },
-    "lifts_checked_at": "2026-12-31T13:13-07:00"
+    "lifts_checked_at": "2026-12-31T14:14-07:00"
   },
   "snotel": [
     {
