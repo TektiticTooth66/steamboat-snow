@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T13:28:59-07:00",
+  "generated_at": "2027-01-01T14:52:52-07:00",
   "summary": {
-    "text": "No new snow in the last 24 hours. 19 lifts and 117 runs open on packed powder. The summit forecast shows about 11 in over the next 3 days.",
+    "text": "No new snow in the last 24 hours. 19 lifts and 123 runs open on packed powder. The summit forecast shows about 11 in over the next 3 days.",
     "storm_alert": true
   },
   "resort": {
@@ -36,39 +36,39 @@
     "storm_total_in": 0,
     "open_terrain_acres": 1735,
     "total_terrain_acres": 3741,
-    "groomed_trails": 60,
+    "groomed_trails": 59,
     "night_trails_open": 4,
     "notice": "MusicFest Parking Closures: Upper Knoll will be partially closed Jan. 1-14, and Lower Knoll fully closed Jan. 5-10. Parking and advance reservations will be limited, especially on busy weekends. Plan ahead, reserve parking early, carpool or take the bus.",
     "report_text": "Our Mid mountain base is 19 inches, the temperature is 33 degrees, the winds are12 miles per hour from the south, with partly cloudy skies. The Summit base is 32.5 inches, the temperature is 27 degrees, the winds are13 miles per hour from the south. The base temperature is 25 degrees. We will be skiing and riding on 20 lifts, 117 runs, and 1,735 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with 5 runs and 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2027-01-01T14:35:18-07:00",
+        "observed_at": "2027-01-01T14:47:14-07:00",
         "temp_f": 47,
         "wind_chill_f": 47,
-        "wind_mph": 2,
+        "wind_mph": 1,
         "gust_mph": null,
-        "wind_dir": "S",
+        "wind_dir": "W",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 32
       },
       "mid_mountain": {
-        "observed_at": "2027-01-01T14:35:18-07:00",
-        "temp_f": 41,
+        "observed_at": "2027-01-01T14:47:14-07:00",
+        "temp_f": 40,
         "wind_chill_f": 36,
-        "wind_mph": 8,
+        "wind_mph": 6,
         "gust_mph": null,
-        "wind_dir": "SE",
+        "wind_dir": "ESE",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 32
       },
       "summit": {
-        "observed_at": "2027-01-01T14:35:18-07:00",
-        "temp_f": 32,
-        "wind_chill_f": 19,
-        "wind_mph": 24,
-        "gust_mph": 30,
+        "observed_at": "2027-01-01T14:47:14-07:00",
+        "temp_f": 34,
+        "wind_chill_f": 21,
+        "wind_mph": 25,
+        "gust_mph": 32,
         "wind_dir": "SSE",
         "skies": "Sunny",
         "high_f": 35,
@@ -251,11 +251,11 @@
         "total": 73
       },
       "green": {
-        "open": 22,
+        "open": 21,
         "total": 24
       },
       "blue": {
-        "open": 50,
+        "open": 51,
         "total": 61
       },
       "blue_black": {
@@ -273,7 +273,6 @@
     },
     "groomed_runs": [
       "Arc",
-      "BC Ski Way",
       "Barrows' Bend",
       "Bear Claw",
       "Blizzard",
@@ -336,7 +335,6 @@
     "groomed_by_level": {
       "green": [
         "Arc",
-        "BC Ski Way",
         "Barrows' Bend",
         "Boulevard",
         "Broadway",
@@ -405,7 +403,7 @@
         "Rabbit Ears Terrain Park"
       ]
     },
-    "lifts_checked_at": "2027-01-01T14:36-07:00"
+    "lifts_checked_at": "2027-01-01T14:52-07:00"
   },
   "snotel": [
     {
