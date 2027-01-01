@@ -28,7 +28,7 @@
     },
     "lifts_open": 19,
     "lifts_total": 23,
-    "trails_open": 117,
+    "trails_open": 123,
     "trails_total": 184,
     "comment": null,
     "operating_status": "Open",
@@ -42,33 +42,33 @@
     "report_text": "Our Mid mountain base is 19 inches, the temperature is 33 degrees, the winds are12 miles per hour from the south, with partly cloudy skies. The Summit base is 32.5 inches, the temperature is 27 degrees, the winds are13 miles per hour from the south. The base temperature is 25 degrees. We will be skiing and riding on 20 lifts, 117 runs, and 1,735 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with 5 runs and 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2027-01-01T13:23:14-07:00",
-        "temp_f": 43,
-        "wind_chill_f": 43,
-        "wind_mph": 1,
+        "observed_at": "2027-01-01T14:35:18-07:00",
+        "temp_f": 47,
+        "wind_chill_f": 47,
+        "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "NE",
+        "wind_dir": "S",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 32
       },
       "mid_mountain": {
-        "observed_at": "2027-01-01T13:23:14-07:00",
-        "temp_f": 40,
+        "observed_at": "2027-01-01T14:35:18-07:00",
+        "temp_f": 41,
         "wind_chill_f": 36,
-        "wind_mph": 6,
+        "wind_mph": 8,
         "gust_mph": null,
-        "wind_dir": "ESE",
+        "wind_dir": "SE",
         "skies": "Sunny",
         "high_f": 35,
         "low_f": 32
       },
       "summit": {
-        "observed_at": "2027-01-01T13:23:14-07:00",
-        "temp_f": 33,
-        "wind_chill_f": 22,
-        "wind_mph": 19,
-        "gust_mph": 25,
+        "observed_at": "2027-01-01T14:35:18-07:00",
+        "temp_f": 32,
+        "wind_chill_f": 19,
+        "wind_mph": 24,
+        "gust_mph": 30,
         "wind_dir": "SSE",
         "skies": "Sunny",
         "high_f": 35,
@@ -247,7 +247,7 @@
     ],
     "trails_by_level": {
       "black": {
-        "open": 39,
+        "open": 43,
         "total": 73
       },
       "green": {
@@ -255,11 +255,11 @@
         "total": 24
       },
       "blue": {
-        "open": 48,
+        "open": 50,
         "total": 61
       },
       "blue_black": {
-        "open": 6,
+        "open": 7,
         "total": 11
       },
       "double_black": {
@@ -279,6 +279,7 @@
       "Blizzard",
       "Boulevard",
       "Broadway",
+      "Buddy's Run Lower",
       "Buddy's Run Upper",
       "Calf Roper",
       "Corridor",
@@ -362,6 +363,7 @@
       ],
       "blue": [
         "Blizzard",
+        "Buddy's Run Lower",
         "Buddy's Run Upper",
         "Calf Roper",
         "Cowboy Coffee",
@@ -403,7 +405,7 @@
         "Rabbit Ears Terrain Park"
       ]
     },
-    "lifts_checked_at": "2027-01-01T13:28-07:00"
+    "lifts_checked_at": "2027-01-01T14:36-07:00"
   },
   "snotel": [
     {
