@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01T14:52:52-07:00",
+  "generated_at": "2027-01-01T19:19:24-07:00",
   "summary": {
     "text": "No new snow in the last 24 hours. 19 lifts and 123 runs open on packed powder. The summit forecast shows about 11 in over the next 3 days.",
     "storm_alert": true
@@ -42,33 +42,33 @@
     "report_text": "Our Mid mountain base is 19 inches, the temperature is 33 degrees, the winds are12 miles per hour from the south, with partly cloudy skies. The Summit base is 32.5 inches, the temperature is 27 degrees, the winds are13 miles per hour from the south. The base temperature is 25 degrees. We will be skiing and riding on 20 lifts, 117 runs, and 1,735 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with 5 runs and 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2027-01-01T19:08:18-07:00",
+        "observed_at": "2027-01-01T19:14:14-07:00",
         "temp_f": 42,
-        "wind_chill_f": 42,
-        "wind_mph": 2,
+        "wind_chill_f": 40,
+        "wind_mph": 4,
         "gust_mph": null,
-        "wind_dir": "NE",
+        "wind_dir": "NNE",
         "skies": "Clear",
         "high_f": 35,
         "low_f": 32
       },
       "mid_mountain": {
-        "observed_at": "2027-01-01T19:08:18-07:00",
+        "observed_at": "2027-01-01T19:14:14-07:00",
         "temp_f": 40,
-        "wind_chill_f": 34,
-        "wind_mph": 10,
+        "wind_chill_f": 33,
+        "wind_mph": 12,
         "gust_mph": null,
-        "wind_dir": "SE",
+        "wind_dir": "SSW",
         "skies": "Clear",
         "high_f": 35,
         "low_f": 32
       },
       "summit": {
-        "observed_at": "2027-01-01T19:08:18-07:00",
+        "observed_at": "2027-01-01T19:14:14-07:00",
         "temp_f": 32,
         "wind_chill_f": 17,
-        "wind_mph": 35,
-        "gust_mph": 47,
+        "wind_mph": 34,
+        "gust_mph": 40,
         "wind_dir": "SSE",
         "skies": "Clear",
         "high_f": 35,
@@ -403,7 +403,7 @@
         "Rabbit Ears Terrain Park"
       ]
     },
-    "lifts_checked_at": "2027-01-01T19:14-07:00"
+    "lifts_checked_at": "2027-01-01T19:19-07:00"
   },
   "snotel": [
     {
