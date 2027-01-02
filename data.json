@@ -42,35 +42,35 @@
     "report_text": "Our Mid mountain base is 19 inches, the temperature is 33 degrees, the winds are12 miles per hour from the south, with partly cloudy skies. The Summit base is 32.5 inches, the temperature is 27 degrees, the winds are13 miles per hour from the south. The base temperature is 25 degrees. We will be skiing and riding on 20 lifts, 117 runs, and 1,735 acres on packed powder snow. Night skiing and riding will be available from 5:30-8:30pm with 5 runs and 1100 vertical feet off of Christie Peak Express. Tonight bring the whole family to the Western BBQ at Thunderhead Lodge from 6 to 9.",
     "weather": {
       "base": {
-        "observed_at": "2027-01-01T14:47:14-07:00",
-        "temp_f": 47,
-        "wind_chill_f": 47,
-        "wind_mph": 1,
+        "observed_at": "2027-01-01T19:08:18-07:00",
+        "temp_f": 42,
+        "wind_chill_f": 42,
+        "wind_mph": 2,
         "gust_mph": null,
-        "wind_dir": "W",
-        "skies": "Sunny",
+        "wind_dir": "NE",
+        "skies": "Clear",
         "high_f": 35,
         "low_f": 32
       },
       "mid_mountain": {
-        "observed_at": "2027-01-01T14:47:14-07:00",
+        "observed_at": "2027-01-01T19:08:18-07:00",
         "temp_f": 40,
-        "wind_chill_f": 36,
-        "wind_mph": 6,
+        "wind_chill_f": 34,
+        "wind_mph": 10,
         "gust_mph": null,
-        "wind_dir": "ESE",
-        "skies": "Sunny",
+        "wind_dir": "SE",
+        "skies": "Clear",
         "high_f": 35,
         "low_f": 32
       },
       "summit": {
-        "observed_at": "2027-01-01T14:47:14-07:00",
-        "temp_f": 34,
-        "wind_chill_f": 21,
-        "wind_mph": 25,
-        "gust_mph": 32,
+        "observed_at": "2027-01-01T19:08:18-07:00",
+        "temp_f": 32,
+        "wind_chill_f": 17,
+        "wind_mph": 35,
+        "gust_mph": 47,
         "wind_dir": "SSE",
-        "skies": "Sunny",
+        "skies": "Clear",
         "high_f": 35,
         "low_f": 32
       }
@@ -78,24 +78,24 @@
     "lifts": [
       {
         "name": "Steamboat Gondola",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Wild Blue Gondola Lower",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Wild Blue Gondola Upper",
-        "status": "open",
+        "status": "scheduled",
         "type": "Gondola",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Bar-UE",
@@ -113,38 +113,38 @@
       },
       {
         "name": "Burgess Creek",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "8:45 AM\u20133:30 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Christie Peak Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed 6 Chair",
         "hours": "8:30 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Elkhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Four Points",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "8:45 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Greenhorn Ranch Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:45 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Mahogany Ridge Express",
@@ -155,10 +155,10 @@
       },
       {
         "name": "Morningside",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Pony Express",
@@ -169,80 +169,80 @@
       },
       {
         "name": "South Peak",
-        "status": "open",
+        "status": "scheduled",
         "type": "Triple Chair",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Storm Peak Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:45 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Sundown Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Sunshine Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "9:00 AM\u20133:15 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Thunderhead Express",
-        "status": "open",
+        "status": "scheduled",
         "type": "High-Speed Quad",
         "hours": "8:35 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Bonanza",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Buckaroo Carpet",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20134:00 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Easy Rider",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Two Whoops 1",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Two Whoops 2",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       },
       {
         "name": "Wrangler",
-        "status": "open",
+        "status": "scheduled",
         "type": "Magic Carpet",
         "hours": "9:00 AM\u20133:45 PM",
-        "status_since": null
+        "status_since": "2027-01-01T19:14-07:00"
       }
     ],
     "trails_by_level": {
@@ -403,7 +403,7 @@
         "Rabbit Ears Terrain Park"
       ]
     },
-    "lifts_checked_at": "2027-01-01T14:52-07:00"
+    "lifts_checked_at": "2027-01-01T19:14-07:00"
   },
   "snotel": [
     {
